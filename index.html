@@ -69,7 +69,7 @@
       <div class="hero-copy">
         <div class="kicker"><span class="dot" id="heroDot"></span><span id="heroKicker" data-en="Fair Launch live · 21–28 Dec 2026">Fair Launch en vivo · 21–28 dic 2026</span></div>
         <h1 data-en='FARM. <span>VERIFY</span>. HARVEST.'>CULTIVA. <span>VERIFICA</span>. COSECHA.</h1>
-        <p class="lead" data-en="Yield Lean is a permissionless yield-farming protocol on Solana, formally verified in Lean 4. <strong>No admin, no pause, no upgrade authority.</strong> The first farm opens after the $YL Fair Launch settlement, with a pre-funded reward vault.">Yield Lean es un protocolo de yield farming permissionless en Solana, verificado formalmente en Lean 4. <strong>Sin admin, sin pausa, sin upgrade authority.</strong> La primera granja abre tras el settlement del Fair Launch de $YL, con el reward vault pre-fondeado.</p>
+        <p class="lead" data-en="Yield Lean is a permissionless yield-farming protocol on Solana, formally verified in Lean 4. <strong>No admin, no pause, no upgrade authority.</strong> Connect Phantom to deposit, withdraw, harvest and claim rewards on-chain. The project's first farm opens after the $YL Fair Launch settlement with a pre-funded reward vault.">Yield Lean es un protocolo de yield farming permissionless en Solana, verificado formalmente en Lean 4. <strong>Sin admin, sin pausa, sin upgrade authority.</strong> Conecta Phantom para depositar, retirar, actualizar el calendario y reclamar recompensas on-chain. La primera granja del proyecto abre tras el settlement del Fair Launch de $YL con un reward vault pre-fondeado.</p>
         <div class="cta">
           <button type="button" class="btn primary" id="btnConnectHero">
             <img class="pixel-art" src="img/icons/wallet.png" alt="" width="22" height="22">
@@ -108,30 +108,30 @@
     </div>
   </section>
 
-  <!-- 01 · FARM / WALLET -->
+  <!-- 01 · FARM PLATFORM -->
   <section id="farm" class="section">
     <div class="wrap">
       <div class="sec-head">
-        <div class="eyebrow">01 · <span data-en="YOUR FARM">TU GRANJA</span></div>
-        <h2 data-en="Your farmer pass">Tu pase de granjero</h2>
-        <p class="sub" data-en="Connect your Phantom desktop wallet to read your address and balances and be ready for the first season. Connecting is read-only: this site never asks for your seed phrase or a signature.">Conecta tu wallet Phantom de escritorio para leer tu dirección y saldos y estar listo para la primera temporada. Conectar es solo lectura: esta web nunca pide tu frase semilla ni una firma.</p>
+        <div class="eyebrow">01 · <span data-en="FARM ON-CHAIN">GRANJA ON-CHAIN</span></div>
+        <h2 data-en="The farm, live on-chain">La granja, en vivo on-chain</h2>
+        <p class="sub" data-en="Connect Phantom and operate directly against the immutable YieldFarm program: explore real farms, deposit stake, withdraw, harvest the calendar, claim rewards and emergency-exit. Every action is a Solana transaction signed by you in Phantom; this site never holds your keys or funds.">Conecta Phantom y opera directamente contra el programa inmutable YieldFarm: explora granjas reales, deposita stake, retira, actualiza el calendario, reclama recompensas y haz salida de emergencia. Cada acción es una transacción de Solana firmada por ti en Phantom; esta web nunca custodia tus claves ni tus fondos.</p>
       </div>
 
-      <div class="farm-grid">
+      <div class="farm-layout">
         <!-- Wallet -->
-        <div class="panel wallet-panel" id="walletPanel">
+        <aside class="panel wallet-panel" id="walletPanel">
           <div class="panel-top"><span class="tag">PHANTOM</span><span class="net"><i></i>MAINNET-BETA</span></div>
 
           <div id="walletDisconnected" class="wallet-state">
             <img class="pixel-art wallet-big" src="img/icons/wallet.png" width="96" height="96" alt="">
             <h3 data-en="Wallet not connected">Wallet no conectada</h3>
-            <p data-en="Connect your Phantom wallet on desktop to unlock your farmer pass. Your keys stay inside Phantom at all times.">Conecta tu wallet Phantom de escritorio para desbloquear tu pase de granjero. Tus claves se quedan siempre dentro de Phantom.</p>
+            <p data-en="Connect your Phantom desktop wallet to enter the farm: your address, balances and positions load automatically, and every transaction is approved by you in Phantom.">Conecta tu wallet Phantom de escritorio para entrar a la granja: tu dirección, saldos y posiciones se cargan automáticamente, y cada transacción la apruebas tú en Phantom.</p>
             <button type="button" class="btn primary" id="btnConnectPanel">
               <img class="pixel-art" src="img/icons/wallet.png" alt="" width="22" height="22">
               <span data-en="Connect Phantom">Conectar Phantom</span>
             </button>
             <a class="mini-link" id="linkPhantom2" target="_blank" rel="noopener" data-en="Don't have Phantom? Get it here ↗">¿No tienes Phantom? Consíguela aquí ↗</a>
-            <p class="fine" data-en="Read-only session · mainnet-beta · no transaction is signed from this page.">Sesión de solo lectura · mainnet-beta · esta página no firma transacciones.</p>
+            <p class="fine" data-en="Non-custodial · mainnet-beta · transactions are signed only in Phantom.">No custodial · mainnet-beta · las transacciones se firman solo en Phantom.</p>
           </div>
 
           <div id="walletConnected" class="wallet-state" hidden>
@@ -161,27 +161,101 @@
               <a class="btn ghost small" id="walletExplorer" target="_blank" rel="noopener" data-en="View on Explorer">Ver en Explorer</a>
               <button type="button" class="btn danger small" id="btnDisconnect" data-en="Disconnect">Desconectar</button>
             </div>
-            <p class="fine" id="walletNote" data-en="Balances read from a public Solana RPC. This page cannot move funds.">Saldos leídos de un RPC público de Solana. Esta página no puede mover fondos.</p>
+            <p class="fine" data-en="Balances read from a public Solana RPC. Transactions are built in your browser and signed by Phantom; this page cannot move funds on its own.">Saldos leídos de un RPC público de Solana. Las transacciones se construyen en tu navegador y las firma Phantom; esta página no puede mover fondos por sí sola.</p>
           </div>
-        </div>
+        </aside>
 
-        <!-- Season status -->
-        <div class="panel season-panel">
-          <div class="panel-top"><span class="tag warn-tag">SEASON 0</span><span class="mono" data-en="PREPARING THE FIELDS">PREPARANDO LOS CAMPOS</span></div>
-          <div class="season-head">
-            <img class="pixel-art" src="img/icons/barn.png" width="72" height="72" alt="">
-            <div>
-              <h3 data-en="The first farm is not open yet">La primera granja aún no está abierta</h3>
-              <p data-en="The Fair Launch is for the $YL token and the AMM pool, not for a reward vault. The first farm opens after settlement with separate funding and a pre-funded reward vault.">El Fair Launch es para el token $YL y el pool del AMM, no para un reward vault. La primera granja abre tras el settlement con fondos aparte y un reward vault pre-fondeado.</p>
+        <!-- Platform -->
+        <div class="platform-col">
+          <div class="panel platform-panel">
+            <div class="panel-top"><span class="tag">YIELDFARM · PROGRAM</span><span class="net"><i></i><span id="farmSyncStatus">SYNCING…</span></span></div>
+            <div class="platform-toolbar">
+              <div>
+                <h3 data-en="Farms on mainnet">Granjas en mainnet</h3>
+                <p class="fine" data-en="Live state read from the immutable program. Every farm is permissionless: no admin, no pause.">Estado en vivo leído del programa inmutable. Cada granja es permissionless: sin admin, sin pausa.</p>
+              </div>
+              <button type="button" id="btnRefreshFarms" class="btn ghost small" data-en="Refresh">Actualizar</button>
             </div>
+            <div id="farmList" class="farm-list" aria-live="polite"><div class="farm-loading" data-en="Loading farms…">Cargando granjas…</div></div>
           </div>
-          <ol class="timeline">
-            <li class="done"><span class="step-dot"></span><div><b data-en="Fair Launch $YL">Fair Launch $YL</b><small data-en="Live · 21–28 Dec 2026 · 1 SOL cap per wallet">En vivo · 21–28 dic 2026 · cap 1 SOL por wallet</small></div></li>
-            <li><span class="step-dot"></span><div><b data-en="Finalize &amp; pool open">Finalize y apertura del pool</b><small data-en="28 Dec · Lean AMM v2 · LP locked">28 dic · Lean AMM v2 · LP bloqueada</small></div></li>
-            <li><span class="step-dot"></span><div><b data-en="First farm">Primera granja</b><small data-en="Planned yield: USDC/ISOL · pre-funded reward vault">Yield previsto: USDC/ISOL · reward vault pre-fondeado</small></div></li>
-          </ol>
-          <div class="note warn-note" data-en="Buying $YL is not staking. The farm has no admin, no pause and no upgrade authority, and there is no guaranteed yield.">Comprar $YL no es hacer stake. La granja no tiene admin, ni pausa, ni upgrade authority, y no hay rendimiento garantizado.</div>
-          <a class="btn secondary" id="linkFairFarm" target="_blank" rel="noopener" data-en="See the Fair Launch terms">Ver los términos del Fair Launch</a>
+
+          <div class="panel farm-detail" id="farmDetail" hidden>
+            <div class="panel-top"><span class="tag" data-en="SELECTED FARM">GRANJA SELECCIONADA</span><span class="pill" id="selectedFarmPill">…</span></div>
+            <div class="selected-head">
+              <div class="selected-title">
+                <h3 id="selectedFarmTitle">…</h3>
+                <code id="selectedFarmKey" class="mono">…</code>
+              </div>
+              <button type="button" class="copy-btn" data-copy-target="selectedFarmKey" data-en="Copy">Copiar</button>
+            </div>
+            <div class="farm-stats">
+              <div><span data-en="Total staked">Total en stake</span><b id="selectedFarmTvl">…</b><small id="selectedFarmTvlRaw"></small></div>
+              <div><span data-en="Reward vault">Reward vault</span><b id="selectedFarmReward">…</b><small id="selectedFarmBudget"></small></div>
+              <div><span data-en="Rate">Rate</span><b id="selectedFarmRate">…</b><small data-en="reward per slot">reward por slot</small></div>
+              <div><span data-en="Schedule">Calendario</span><b id="selectedFarmSchedule">…</b><small id="selectedFarmSlots"></small></div>
+            </div>
+            <div class="farm-mints" id="selectedFarmMints"></div>
+            <div class="note warn-note" id="farmNote" hidden></div>
+
+            <div class="position-box">
+              <div class="position-head">
+                <h3 data-en="Your position">Tu posición</h3>
+                <span class="pill ok" id="positionCountPill">0</span>
+              </div>
+              <div class="field" id="positionSelectWrap" hidden>
+                <label for="positionSelect" data-en="Select position">Seleccionar posición</label>
+                <select id="positionSelect"></select>
+              </div>
+              <div class="position-summary" id="positionSummary">
+                <div><span data-en="Staked">En stake</span><b id="posAmount">—</b></div>
+                <div><span data-en="Claimable rewards">Recompensas reclamables</span><b id="posPending">—</b></div>
+                <div><span data-en="Settled rewards">Recompensas liquidadas</span><b id="posSettled">—</b></div>
+              </div>
+              <p class="fine" id="noPositionNote" data-en="You have no position in this farm yet. Your first deposit creates one and Phantom signs its creation.">Aún no tienes posición en esta granja. Tu primer depósito crea una y Phantom firma su creación.</p>
+            </div>
+
+            <div class="action-grid">
+              <form id="depositForm" class="action-form" autocomplete="off">
+                <label for="depositAmount" data-en="Deposit amount">Depositar</label>
+                <div class="input-row"><input id="depositAmount" type="text" inputmode="decimal" placeholder="0.0"><button type="button" class="mini-btn" id="btnDepositMax" data-en="MAX">MÁX</button></div>
+                <small id="depositHint" class="input-hint"></small>
+                <button type="submit" class="btn primary small width" id="btnDeposit" data-en="Deposit">Depositar</button>
+              </form>
+              <form id="withdrawForm" class="action-form" autocomplete="off">
+                <label for="withdrawAmount" data-en="Withdraw amount">Retirar</label>
+                <div class="input-row"><input id="withdrawAmount" type="text" inputmode="decimal" placeholder="0.0"><button type="button" class="mini-btn" id="btnWithdrawMax" data-en="MAX">MÁX</button></div>
+                <small id="withdrawHint" class="input-hint"></small>
+                <button type="submit" class="btn secondary small width" id="btnWithdraw" data-en="Withdraw">Retirar</button>
+              </form>
+            </div>
+            <div class="action-buttons">
+              <button type="button" class="btn primary small" id="btnClaim" data-en="Claim rewards">Reclamar recompensas</button>
+              <button type="button" class="btn ghost small" id="btnHarvest" data-en="Harvest calendar">Actualizar calendario</button>
+              <button type="button" class="btn danger small" id="btnExit" data-en="Emergency exit">Salida de emergencia</button>
+            </div>
+            <p id="txStatus" class="tx-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <details class="panel open-farm-panel" id="openFarmPanel">
+            <summary data-en="Open a new farm (advanced)">Abrir una granja nueva (avanzado)</summary>
+            <div class="open-farm-body">
+              <div class="note warn-note" data-en="Opening a farm is permissionless and irreversible: you must deposit the full reward budget (rate × slots). There is no admin, no pause and no way to recover the budget once the farm is open.">Abrir una granja es permissionless e irreversible: debes depositar el presupuesto completo de recompensas (rate × slots). No hay admin, ni pausa, ni forma de recuperar el presupuesto una vez abierta.</div>
+              <form id="openFarmForm" class="open-farm-form" autocomplete="off">
+                <div class="field"><label for="openStakeMint" data-en="Stake mint">Mint de stake</label><input id="openStakeMint" type="text" placeholder="So111… / EPjFW…" spellcheck="false"></div>
+                <div class="field"><label for="openRewardMint" data-en="Reward mint">Mint de recompensa</label><input id="openRewardMint" type="text" placeholder="HiSND…" spellcheck="false"></div>
+                <div class="field"><label for="openRate" data-en="Reward rate (tokens per slot)">Rate de recompensa (tokens por slot)</label><input id="openRate" type="text" inputmode="decimal" placeholder="0.001"></div>
+                <div class="field"><label for="openStart" data-en="Start slot">Slot de inicio</label><input id="openStart" type="text" inputmode="numeric" placeholder="current + 150"></div>
+                <div class="field"><label for="openStop" data-en="Stop slot">Slot de fin</label><input id="openStop" type="text" inputmode="numeric" placeholder="start + 648000"></div>
+                <div class="field"><label data-en="Budget preview">Presupuesto estimado</label><div id="openFarmPreview" class="budget-preview">—</div></div>
+                <div class="open-farm-actions">
+                  <button type="submit" class="btn primary small" id="btnOpenFarm" data-en="Open farm">Abrir granja</button>
+                  <small id="openFarmHint" class="input-hint"></small>
+                </div>
+              </form>
+            </div>
+          </details>
+
+          <div class="note" data-en="The project's first farm (planned yield USDC/ISOL) opens after the Fair Launch settlement. Meanwhile, the platform also lets anyone open and use permissionless farms on the same immutable program.">La primera granja del proyecto (yield previsto USDC/ISOL) abre tras el settlement del Fair Launch. Mientras tanto, la plataforma también permite a cualquiera abrir y usar granjas permissionless sobre el mismo programa inmutable.</div>
         </div>
       </div>
     </div>
@@ -242,7 +316,7 @@
         <div class="card warn"><span class="tag">AMM UPGRADE</span><h4 data-en="The AMM is upgradeable">El AMM es upgradeable</h4><p data-en="The $YL token and the presale are immutable. Lean AMM v2 is upgradeable: the LP lock is permanent in terms of withdrawal, but swap logic could change if Lean Client publishes an upgrade.">El token $YL y el presale son inmutables. Lean AMM v2 es upgradeable: el LP lock es permanente en términos de retiro, pero la lógica de swap podría cambiar si Lean Client publica un upgrade.</p></div>
         <div class="card warn"><span class="tag">1 SOL CAP</span><h4 data-en="Sybil is not prevented">El sybil no se impide</h4><p data-en="The 1 SOL cap makes the sale more distributed (≥20 wallets for the soft cap, ≥50 for the hard cap) but it does not prevent sybil. It is enforced on-chain and cannot be changed.">El cap de 1 SOL hace la venta más repartida (≥20 wallets para el soft cap, ≥50 para el hard cap) pero no impide el sybil. Se aplica on-chain y no se puede cambiar.</p></div>
         <div class="card"><span class="tag">FINALIZE</span><h4 data-en="Anyone can finalize">Cualquiera puede finalizar</h4><p data-en="From the scheduled close, anyone can call Finalize on the Fair Launch page (two steps, requires rent for new accounts). Bots can finalize and buy in the same block.">Desde el cierre programado, cualquiera puede llamar a Finalize en la página del Fair Launch (dos pasos, requiere rent para cuentas nuevas). Bots pueden finalizar y comprar en el mismo bloque.</p></div>
-        <div class="card warn"><span class="tag">FARM NOT OPEN YET</span><h4 data-en="The farm is not operational yet">La granja todavía no está operativa</h4><p data-en="Buying $YL is not staking. The first farm opens after the close with separate funding and a pre-funded reward vault.">Comprar $YL no es hacer stake. La primera granja abre tras el cierre con fondos aparte y un reward vault pre-fondeado.</p></div>
+        <div class="card warn"><span class="tag">PROJECT FARM · SOON</span><h4 data-en="The project's first farm is not open yet">La primera granja del proyecto aún no está operativa</h4><p data-en="Buying $YL is not staking. The first project farm opens after the close with separate funding (planned yield USDC/ISOL). Meanwhile, the platform lets anyone open and use permissionless farms on the same immutable program.">Comprar $YL no es hacer stake. La primera granja del proyecto abre tras el cierre con fondos aparte (yield previsto USDC/ISOL). Mientras tanto, la plataforma permite a cualquiera abrir y usar granjas permissionless sobre el mismo programa inmutable.</p></div>
         <div class="card"><span class="tag">PRICE</span><h4 data-en="Price is not covered by proofs">El precio no lo cubren los proofs</h4><p data-en="Formal proofs cover accounting, solvency, exit and immutability — not market price or the value of the token. The token makes no promise of yield.">Los proofs formales cubren contabilidad, solvencia, salida e inmutabilidad, no el precio ni el valor del token. El token no promete rendimiento.</p></div>
         <div class="card warn"><span class="tag">FINALIZE · SAME BROWSER</span><h4 data-en="Use the same browser and wallet">Usa el mismo navegador y wallet</h4><p data-en="Step 1 stores a journal in the browser IndexedDB that step 2 consumes. Use the same browser, device and wallet as the Announce and do not clear browser data between 17 and 28 December.">El paso 1 guarda un diario en el IndexedDB del navegador que el paso 2 consume. Usa el mismo navegador, dispositivo y wallet que en el Announce y no borres los datos del navegador entre el 17 y el 28 de diciembre.</p></div>
       </div>
@@ -373,15 +447,15 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
       </div>
       <div class="steps-grid">
         <div class="step-card"><span class="step-num">01</span><img class="pixel-art" src="img/icons/wallet.png" width="48" height="48" alt=""><h4 data-en="Get Phantom">Ten Phantom</h4><p data-en="Install the Phantom desktop extension or open the site in the Phantom desktop app. Use mainnet-beta.">Instala la extensión de Phantom para escritorio o abre la web en la app de Phantom. Usa mainnet-beta.</p></div>
-        <div class="step-card"><span class="step-num">02</span><img class="pixel-art" src="img/icons/check.png" width="48" height="48" alt=""><h4 data-en="Connect &amp; read">Conecta y lee</h4><p data-en="Click Connect Phantom. This site reads your public address and balances only; it never signs transactions.">Pulsa Conectar Phantom. Esta web solo lee tu dirección pública y saldos; nunca firma transacciones.</p></div>
-        <div class="step-card"><span class="step-num">03</span><img class="pixel-art" src="img/icons/coin.png" width="48" height="48" alt=""><h4 data-en="Join the Fair Launch">Entra al Fair Launch</h4><p data-en="Contribute 1 SOL max per wallet on Lean Launch before 28 Dec 2026, 16:00 UTC. First-come until the cap.">Contribuye con 1 SOL máximo por wallet en Lean Launch antes del 28 dic 2026, 16:00 UTC. First-come hasta el cap.</p></div>
-        <div class="step-card"><span class="step-num">04</span><img class="pixel-art" src="img/icons/sprout.png" width="48" height="48" alt=""><h4 data-en="Wait for the harvest">Espera la cosecha</h4><p data-en="After Finalize the pool opens. The first farm opens when its reward vault is funded; connect again to see the season.">Tras el Finalize se abre el pool. La primera granja abre cuando su reward vault esté fondeado; conecta de nuevo para ver la temporada.</p></div>
+        <div class="step-card"><span class="step-num">02</span><img class="pixel-art" src="img/icons/check.png" width="48" height="48" alt=""><h4 data-en="Connect &amp; explore">Conecta y explora</h4><p data-en="Click Connect Phantom. The platform reads farms and your positions on-chain; Phantom approves every transaction you send.">Pulsa Conectar Phantom. La plataforma lee las granjas y tus posiciones on-chain; Phantom aprueba cada transacción que envías.</p></div>
+        <div class="step-card"><span class="step-num">03</span><img class="pixel-art" src="img/icons/coin.png" width="48" height="48" alt=""><h4 data-en="Deposit &amp; harvest">Deposita y cosecha</h4><p data-en="Pick a live farm, deposit the stake token, then withdraw, harvest the calendar, claim rewards or emergency-exit from your position.">Elige una granja activa, deposita el token de stake y luego retira, actualiza el calendario, reclama recompensas o haz salida de emergencia desde tu posición.</p></div>
+        <div class="step-card"><span class="step-num">04</span><img class="pixel-art" src="img/icons/sprout.png" width="48" height="48" alt=""><h4 data-en="Open a farm or join the Fair Launch">Abre una granja o entra al Fair Launch</h4><p data-en="Anyone can open a permissionless farm with a fully funded reward budget. The project's first farm (USDC/ISOL) opens after the Fair Launch settlement.">Cualquiera puede abrir una granja permissionless con el presupuesto de recompensas totalmente fondeado. La primera granja del proyecto (USDC/ISOL) abre tras el settlement del Fair Launch.</p></div>
       </div>
 
       <div id="faq" class="faq-wrap">
         <h3 class="subhead" data-en="Frequently asked questions">Preguntas frecuentes</h3>
         <div class="faq">
-          <details><summary data-en="Is the farm open right now?">¿La granja está abierta ahora?</summary><p data-en="No. Season 0 is preparing the fields. The first farm opens after the Fair Launch settlement, with a pre-funded reward vault. Buying $YL is not staking.">No. La temporada 0 está preparando los campos. La primera granja abre tras el settlement del Fair Launch, con un reward vault pre-fondeado. Comprar $YL no es hacer stake.</p></details>
+          <details><summary data-en="Is the farm open right now?">¿La granja está abierta ahora?</summary><p data-en="The platform is live on-chain: any farm listed above is real and usable. The project's first farm (USDC/ISOL) opens after the Fair Launch settlement. Anyone can also open a permissionless farm with a fully funded reward budget. Buying $YL is not staking.">La plataforma está en vivo on-chain: cualquier granja listada arriba es real y usable. La primera granja del proyecto (USDC/ISOL) abre tras el settlement del Fair Launch. Cualquiera puede además abrir una granja permissionless con el presupuesto de recompensas totalmente fondeado. Comprar $YL no es hacer stake.</p></details>
           <details><summary data-en="What does 'formally verified in Lean 4' mean?">¿Qué significa «verificado formalmente en Lean 4»?</summary><p data-en="The protocol's accounting, solvency, exit and immutability properties are machine-checked theorems in Lean 4. The deployed binary matches the published build and has no upgrade authority. The proofs cover the Lean model, not the compiled bytecode; the binary also has proof lemmas, a 1M-step fuzz and a mainnet smoke test.">Las propiedades de contabilidad, solvencia, salida e inmutabilidad del protocolo son teoremas comprobados por máquina en Lean 4. El binario desplegado coincide con el build publicado y no tiene upgrade authority. Los proofs cubren el modelo Lean, no el bytecode compilado; el binario tiene además lemas del repo, un fuzz de 1M de pasos y un smoke test en mainnet.</p></details>
           <details><summary data-en="How does Phantom connection work on desktop?">¿Cómo funciona la conexión con Phantom en escritorio?</summary><p data-en="Install the Phantom browser extension or use the Phantom desktop app, then click Connect Phantom. Phantom asks you to approve the connection and shares only your public address. This site never asks for your secret recovery phrase and never signs a transaction.">Instala la extensión de Phantom o usa la app de escritorio y pulsa Conectar Phantom. Phantom pide aprobar la conexión y comparte solo tu dirección pública. Esta web nunca pide tu frase semilla ni firma transacciones.</p></details>
           <details><summary data-en="What happens on 28 December?">¿Qué pasa el 28 de diciembre?</summary><p data-en="The presale closes at 16:00 UTC. If the soft cap was reached, Finalize opens the Lean AMM v2 pool in two steps on the Fair Launch page. Use the same browser, device and wallet as the Announce and do not clear browser data before then.">El presale cierra a las 16:00 UTC. Si se alcanzó el soft cap, el Finalize abre el pool de Lean AMM v2 en dos pasos en la página del Fair Launch. Usa el mismo navegador, dispositivo y wallet que en el Announce y no borres los datos del navegador antes.</p></details>
@@ -410,6 +484,19 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
     <span data-en="Not financial advice. Smart contracts carry risk. No yield is promised.">No es asesoramiento financiero. Los contratos inteligentes conllevan riesgo. No se promete rendimiento.</span>
   </div>
 </footer>
+
+<!-- Confirmación para acciones sensibles -->
+<dialog id="confirmDialog" class="pixel-dialog" aria-labelledby="confirmTitle">
+  <div class="dialog-card">
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar">×</button>
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmBody"></p>
+    <div class="cta">
+      <button type="button" class="btn ghost" id="confirmCancel" data-en="Cancel">Cancelar</button>
+      <button type="button" class="btn danger" id="confirmOk" data-en="Confirm">Confirmar</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- Modal Phantom no detectada -->
 <dialog id="installDialog" class="pixel-dialog" aria-labelledby="installTitle">
