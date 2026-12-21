@@ -54,7 +54,7 @@
       </div>
       <button type="button" id="btnConnect" class="btn-wallet" data-state="disconnected">
         <img class="pixel-art" src="img/icons/wallet.png" alt="" width="20" height="20">
-        <span id="btnConnectLabel" data-en="Connect Phantom">Conectar Phantom</span>
+        <span id="btnConnectLabel" data-en="Connect wallet">Conectar wallet</span>
       </button>
     </div>
   </div>
@@ -69,11 +69,11 @@
       <div class="hero-copy">
         <div class="kicker"><span class="dot" id="heroDot"></span><span id="heroKicker" data-en="Fair Launch live · 21–28 Dec 2026">Fair Launch en vivo · 21–28 dic 2026</span></div>
         <h1 data-en='FARM. <span>VERIFY</span>. HARVEST.'>CULTIVA. <span>VERIFICA</span>. COSECHA.</h1>
-        <p class="lead" data-en="Yield Lean is a permissionless yield-farming protocol on Solana, formally verified in Lean 4. <strong>No admin, no pause, no upgrade authority.</strong> Connect Phantom to deposit, withdraw, harvest and claim rewards on-chain. The project's first farm opens after the $YL Fair Launch settlement with a pre-funded reward vault.">Yield Lean es un protocolo de yield farming permissionless en Solana, verificado formalmente en Lean 4. <strong>Sin admin, sin pausa, sin upgrade authority.</strong> Conecta Phantom para depositar, retirar, actualizar el calendario y reclamar recompensas on-chain. La primera granja del proyecto abre tras el settlement del Fair Launch de $YL con un reward vault pre-fondeado.</p>
+        <p class="lead" data-en="Yield Lean is a permissionless yield-farming protocol on Solana, formally verified in Lean 4. <strong>No admin, no pause, no upgrade authority.</strong> Connect a Solana wallet to deposit, withdraw, harvest and claim rewards on-chain. The project's first farm opens after the $YL Fair Launch settlement with a pre-funded reward vault.">Yield Lean es un protocolo de yield farming permissionless en Solana, verificado formalmente en Lean 4. <strong>Sin admin, sin pausa, sin upgrade authority.</strong> Conecta una wallet de Solana para depositar, retirar, actualizar el calendario y reclamar recompensas on-chain. La primera granja del proyecto abre tras el settlement del Fair Launch de $YL con un reward vault pre-fondeado.</p>
         <div class="cta">
           <button type="button" class="btn primary" id="btnConnectHero">
             <img class="pixel-art" src="img/icons/wallet.png" alt="" width="22" height="22">
-            <span id="btnConnectHeroLabel" data-en="Connect Phantom">Conectar Phantom</span>
+            <span id="btnConnectHeroLabel" data-en="Connect wallet">Conectar wallet</span>
           </button>
           <a class="btn secondary" id="linkPresale" target="_blank" rel="noopener" data-en="Open Fair Launch">Abrir Fair Launch</a>
           <a class="btn ghost" id="linkRepo" target="_blank" rel="noopener" data-en="Read the code">Leer el código</a>
@@ -114,24 +114,24 @@
       <div class="sec-head">
         <div class="eyebrow">01 · <span data-en="FARM ON-CHAIN">GRANJA ON-CHAIN</span></div>
         <h2 data-en="The farm, live on-chain">La granja, en vivo on-chain</h2>
-        <p class="sub" data-en="Connect Phantom and operate directly against the immutable YieldFarm program: explore real farms, deposit stake, withdraw, harvest the calendar, claim rewards and emergency-exit. Every action is a Solana transaction signed by you in Phantom; this site never holds your keys or funds.">Conecta Phantom y opera directamente contra el programa inmutable YieldFarm: explora granjas reales, deposita stake, retira, actualiza el calendario, reclama recompensas y haz salida de emergencia. Cada acción es una transacción de Solana firmada por ti en Phantom; esta web nunca custodia tus claves ni tus fondos.</p>
+        <p class="sub" data-en="Connect a Solana wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet) and operate directly against the immutable YieldFarm program: explore real farms, deposit stake, withdraw, harvest the calendar, claim rewards and emergency-exit. Every action is simulated and summarized first, then signed by you in your wallet; this site never holds your keys or funds.">Conecta una wallet de Solana (Phantom, Solflare, Backpack o cualquier wallet Standard) y opera directamente contra el programa inmutable YieldFarm: explora granjas reales, deposita stake, retira, actualiza el calendario, reclama recompensas y haz salida de emergencia. Cada acción se simula y se resume antes, y luego la firmas tú en tu wallet; esta web nunca custodia tus claves ni tus fondos.</p>
       </div>
 
       <div class="farm-layout">
         <!-- Wallet -->
         <aside class="panel wallet-panel" id="walletPanel">
-          <div class="panel-top"><span class="tag">PHANTOM</span><span class="net"><i></i>MAINNET-BETA</span></div>
+          <div class="panel-top"><span class="tag" id="walletProviderTag">WALLET</span><span class="net"><i></i>MAINNET-BETA</span></div>
 
           <div id="walletDisconnected" class="wallet-state">
             <img class="pixel-art wallet-big" src="img/icons/wallet.png" width="96" height="96" alt="">
             <h3 data-en="Wallet not connected">Wallet no conectada</h3>
-            <p data-en="Connect your Phantom desktop wallet to enter the farm: your address, balances and positions load automatically, and every transaction is approved by you in Phantom.">Conecta tu wallet Phantom de escritorio para entrar a la granja: tu dirección, saldos y posiciones se cargan automáticamente, y cada transacción la apruebas tú en Phantom.</p>
+            <p data-en="Connect a Solana wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet) to enter the farm: your address, balances and positions load automatically, and every transaction is simulated, shown to you and approved only in your wallet.">Conecta una wallet de Solana (Phantom, Solflare, Backpack o cualquier wallet Standard) para entrar a la granja: tu dirección, saldos y posiciones se cargan automáticamente, y cada transacción se simula, se te muestra y solo la apruebas tú en tu wallet.</p>
             <button type="button" class="btn primary" id="btnConnectPanel">
               <img class="pixel-art" src="img/icons/wallet.png" alt="" width="22" height="22">
-              <span data-en="Connect Phantom">Conectar Phantom</span>
+              <span data-en="Connect wallet">Conectar wallet</span>
             </button>
             <a class="mini-link" id="linkPhantom2" target="_blank" rel="noopener" data-en="Don't have Phantom? Get it here ↗">¿No tienes Phantom? Consíguela aquí ↗</a>
-            <p class="fine" data-en="Non-custodial · mainnet-beta · transactions are signed only in Phantom.">No custodial · mainnet-beta · las transacciones se firman solo en Phantom.</p>
+            <p class="fine" data-en="Non-custodial · mainnet-beta · we never ask for your seed phrase; transactions are signed only in your wallet.">No custodial · mainnet-beta · nunca pedimos tu frase semilla; las transacciones se firman solo en tu wallet.</p>
           </div>
 
           <div id="walletConnected" class="wallet-state" hidden>
@@ -139,6 +139,7 @@
               <span class="pill ok"><i></i><span data-en="Connected">Conectada</span></span>
               <span class="mono" id="walletNet">mainnet-beta</span>
             </div>
+            <p class="fine" id="walletActiveName" style="margin:-6px 0 10px"></p>
             <div class="wallet-addr">
               <img class="pixel-art" src="img/avatar-800.png" width="56" height="56" alt="">
               <div class="wallet-addr-text">
@@ -161,7 +162,7 @@
               <a class="btn ghost small" id="walletExplorer" target="_blank" rel="noopener" data-en="View on Explorer">Ver en Explorer</a>
               <button type="button" class="btn danger small" id="btnDisconnect" data-en="Disconnect">Desconectar</button>
             </div>
-            <p class="fine" data-en="Balances read from a public Solana RPC. Transactions are built in your browser and signed by Phantom; this page cannot move funds on its own.">Saldos leídos de un RPC público de Solana. Las transacciones se construyen en tu navegador y las firma Phantom; esta página no puede mover fondos por sí sola.</p>
+            <p class="fine" data-en="Balances read from a public Solana RPC. Transactions are built and simulated in your browser and signed only in your wallet; this page cannot move funds on its own.">Saldos leídos de un RPC público de Solana. Las transacciones se construyen y simulan en tu navegador y las firma solo tu wallet; esta página no puede mover fondos por sí sola.</p>
           </div>
         </aside>
 
@@ -211,7 +212,7 @@
                 <div><span data-en="Claimable rewards">Recompensas reclamables</span><b id="posPending">—</b></div>
                 <div><span data-en="Settled rewards">Recompensas liquidadas</span><b id="posSettled">—</b></div>
               </div>
-              <p class="fine" id="noPositionNote" data-en="You have no position in this farm yet. Your first deposit creates one and Phantom signs its creation.">Aún no tienes posición en esta granja. Tu primer depósito crea una y Phantom firma su creación.</p>
+              <p class="fine" id="noPositionNote" data-en="You have no position in this farm yet. Your first deposit creates one and your wallet signs its creation.">Aún no tienes posición en esta granja. Tu primer depósito crea una y tu wallet firma su creación.</p>
             </div>
 
             <div class="action-grid">
@@ -256,6 +257,22 @@
           </details>
 
           <div class="note" data-en="The project's first farm (planned yield USDC/ISOL) opens after the Fair Launch settlement. Meanwhile, the platform also lets anyone open and use permissionless farms on the same immutable program.">La primera granja del proyecto (yield previsto USDC/ISOL) abre tras el settlement del Fair Launch. Mientras tanto, la plataforma también permite a cualquiera abrir y usar granjas permissionless sobre el mismo programa inmutable.</div>
+
+          <div class="panel security-panel" id="securityPanel">
+            <div class="panel-top"><span class="tag" data-en="ON-CHAIN SECURITY">SEGURIDAD ON-CHAIN</span><span class="pill" id="securityPill">…</span></div>
+            <p class="fine" data-en="Every action is simulated before your wallet signs it and the site never asks for your seed phrase or holds your keys. Verify the immutable program live against its published build hash.">Cada acción se simula antes de que tu wallet la firme y la web nunca pide tu frase semilla ni custodia tus claves. Verifica en vivo el programa inmutable contra el hash del build publicado.</p>
+            <ul class="security-checks">
+              <li data-en="Non-custodial: keys stay in your wallet; no seed phrase is ever requested.">No custodial: las claves viven en tu wallet; nunca se pide frase semilla.</li>
+              <li data-en="Transaction preview + simulation (compute units and errors) before signing.">Vista previa + simulación de la transacción (compute units y errores) antes de firmar.</li>
+              <li data-en="No admin, no pause, no upgrade authority: the program cannot be modified or stopped.">Sin admin, sin pausa, sin upgrade authority: el programa no se puede modificar ni detener.</li>
+              <li data-en="Live check: program executable, ProgramData address, authority and bytecode SHA-256.">Comprobación en vivo: programa ejecutable, dirección ProgramData, authority y SHA-256 del bytecode.</li>
+            </ul>
+            <div class="action-buttons">
+              <button type="button" class="btn ghost small" id="btnVerifyProgram" data-en="Verify program on-chain">Verificar programa on-chain</button>
+              <a class="btn ghost small" id="linkSecurityAudit" target="_blank" rel="noopener" data-en="Audit package ↗">Paquete de auditoría ↗</a>
+            </div>
+            <pre id="securityResult" class="security-result" aria-live="polite" hidden></pre>
+          </div>
         </div>
       </div>
     </div>
@@ -446,8 +463,8 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
         <p class="sub" data-en="The farm is permissionless: no sign-up, no admin, no pause. Here is the path from wallet to first harvest.">La granja es permissionless: sin registro, sin admin, sin pausa. Este es el camino de la wallet a la primera cosecha.</p>
       </div>
       <div class="steps-grid">
-        <div class="step-card"><span class="step-num">01</span><img class="pixel-art" src="img/icons/wallet.png" width="48" height="48" alt=""><h4 data-en="Get Phantom">Ten Phantom</h4><p data-en="Install the Phantom desktop extension or open the site in the Phantom desktop app. Use mainnet-beta.">Instala la extensión de Phantom para escritorio o abre la web en la app de Phantom. Usa mainnet-beta.</p></div>
-        <div class="step-card"><span class="step-num">02</span><img class="pixel-art" src="img/icons/check.png" width="48" height="48" alt=""><h4 data-en="Connect &amp; explore">Conecta y explora</h4><p data-en="Click Connect Phantom. The platform reads farms and your positions on-chain; Phantom approves every transaction you send.">Pulsa Conectar Phantom. La plataforma lee las granjas y tus posiciones on-chain; Phantom aprueba cada transacción que envías.</p></div>
+        <div class="step-card"><span class="step-num">01</span><img class="pixel-art" src="img/icons/wallet.png" width="48" height="48" alt=""><h4 data-en="Get a wallet">Ten una wallet</h4><p data-en="Install a Solana wallet extension (Phantom, Solflare, Backpack…) or open the site inside Phantom's browser. Use mainnet-beta.">Instala una extensión de wallet de Solana (Phantom, Solflare, Backpack…) o abre la web dentro del navegador de Phantom. Usa mainnet-beta.</p></div>
+        <div class="step-card"><span class="step-num">02</span><img class="pixel-art" src="img/icons/check.png" width="48" height="48" alt=""><h4 data-en="Connect &amp; explore">Conecta y explora</h4><p data-en="Click Connect wallet and pick your wallet. The platform reads farms and your positions on-chain; every transaction is simulated, previewed and approved in your wallet.">Pulsa Conectar wallet y elige tu wallet. La plataforma lee las granjas y tus posiciones on-chain; cada transacción se simula, se muestra y se aprueba en tu wallet.</p></div>
         <div class="step-card"><span class="step-num">03</span><img class="pixel-art" src="img/icons/coin.png" width="48" height="48" alt=""><h4 data-en="Deposit &amp; harvest">Deposita y cosecha</h4><p data-en="Pick a live farm, deposit the stake token, then withdraw, harvest the calendar, claim rewards or emergency-exit from your position.">Elige una granja activa, deposita el token de stake y luego retira, actualiza el calendario, reclama recompensas o haz salida de emergencia desde tu posición.</p></div>
         <div class="step-card"><span class="step-num">04</span><img class="pixel-art" src="img/icons/sprout.png" width="48" height="48" alt=""><h4 data-en="Open a farm or join the Fair Launch">Abre una granja o entra al Fair Launch</h4><p data-en="Anyone can open a permissionless farm with a fully funded reward budget. The project's first farm (USDC/ISOL) opens after the Fair Launch settlement.">Cualquiera puede abrir una granja permissionless con el presupuesto de recompensas totalmente fondeado. La primera granja del proyecto (USDC/ISOL) abre tras el settlement del Fair Launch.</p></div>
       </div>
@@ -457,7 +474,7 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
         <div class="faq">
           <details><summary data-en="Is the farm open right now?">¿La granja está abierta ahora?</summary><p data-en="The platform is live on-chain: any farm listed above is real and usable. The project's first farm (USDC/ISOL) opens after the Fair Launch settlement. Anyone can also open a permissionless farm with a fully funded reward budget. Buying $YL is not staking.">La plataforma está en vivo on-chain: cualquier granja listada arriba es real y usable. La primera granja del proyecto (USDC/ISOL) abre tras el settlement del Fair Launch. Cualquiera puede además abrir una granja permissionless con el presupuesto de recompensas totalmente fondeado. Comprar $YL no es hacer stake.</p></details>
           <details><summary data-en="What does 'formally verified in Lean 4' mean?">¿Qué significa «verificado formalmente en Lean 4»?</summary><p data-en="The protocol's accounting, solvency, exit and immutability properties are machine-checked theorems in Lean 4. The deployed binary matches the published build and has no upgrade authority. The proofs cover the Lean model, not the compiled bytecode; the binary also has proof lemmas, a 1M-step fuzz and a mainnet smoke test.">Las propiedades de contabilidad, solvencia, salida e inmutabilidad del protocolo son teoremas comprobados por máquina en Lean 4. El binario desplegado coincide con el build publicado y no tiene upgrade authority. Los proofs cubren el modelo Lean, no el bytecode compilado; el binario tiene además lemas del repo, un fuzz de 1M de pasos y un smoke test en mainnet.</p></details>
-          <details><summary data-en="How does Phantom connection work on desktop?">¿Cómo funciona la conexión con Phantom en escritorio?</summary><p data-en="Install the Phantom browser extension or use the Phantom desktop app, then click Connect Phantom. Phantom asks you to approve the connection and shares only your public address. This site never asks for your secret recovery phrase and never signs a transaction.">Instala la extensión de Phantom o usa la app de escritorio y pulsa Conectar Phantom. Phantom pide aprobar la conexión y comparte solo tu dirección pública. Esta web nunca pide tu frase semilla ni firma transacciones.</p></details>
+          <details><summary data-en="How does wallet connection work on desktop?">¿Cómo funciona la conexión con la wallet en escritorio?</summary><p data-en="Install a Solana wallet extension (Phantom, Solflare, Backpack or any Wallet Standard wallet), click Connect wallet and pick it from the list. The wallet shares only your public address. Every transaction is simulated and summarized before you approve it inside your wallet; this site never asks for your secret recovery phrase and never signs on its own.">Instala una extensión de wallet de Solana (Phantom, Solflare, Backpack o cualquier wallet Standard), pulsa Conectar wallet y elígela en la lista. La wallet comparte solo tu dirección pública. Cada transacción se simula y se resume antes de que la apruebes dentro de tu wallet; esta web nunca pide tu frase semilla ni firma por sí sola.</p></details>
           <details><summary data-en="What happens on 28 December?">¿Qué pasa el 28 de diciembre?</summary><p data-en="The presale closes at 16:00 UTC. If the soft cap was reached, Finalize opens the Lean AMM v2 pool in two steps on the Fair Launch page. Use the same browser, device and wallet as the Announce and do not clear browser data before then.">El presale cierra a las 16:00 UTC. Si se alcanzó el soft cap, el Finalize abre el pool de Lean AMM v2 en dos pasos en la página del Fair Launch. Usa el mismo navegador, dispositivo y wallet que en el Announce y no borres los datos del navegador antes.</p></details>
           <details><summary data-en="What are the main risks?">¿Cuáles son los riesgos principales?</summary><p data-en="The AMM is upgradeable; an immutable bug would require a new program; the 1 SOL cap does not prevent sybil; Finalize is permissionless and bots can act in the same block; price is not covered by proofs; the token makes no promise of yield.">El AMM es upgradeable; un bug inmutable requeriría un programa nuevo; el cap de 1 SOL no impide sybil; el Finalize es permissionless y los bots pueden actuar en el mismo bloque; el precio no lo cubren los proofs; el token no promete rendimiento.</p></details>
           <details><summary data-en="What token will the first farm pay yield in?">¿En qué token pagará yield la primera granja?</summary><p data-en="The planned yield asset for the first farm is USDC/ISOL. The reward vault must be fully funded before the farm opens; no yield is promised until then.">El activo de yield previsto para la primera granja es USDC/ISOL. El reward vault debe estar completamente fondeado antes de abrir la granja; hasta entonces no hay rendimiento prometido.</p></details>
@@ -498,21 +515,45 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
   </div>
 </dialog>
 
-<!-- Modal Phantom no detectada -->
-<dialog id="installDialog" class="pixel-dialog" aria-labelledby="installTitle">
-  <div class="dialog-card">
+<!-- Selector de wallet + diagnóstico -->
+<dialog id="walletDialog" class="pixel-dialog" aria-labelledby="walletDialogTitle">
+  <div class="dialog-card wallet-dialog-card">
     <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar">×</button>
-    <img class="pixel-art" src="img/icons/wallet.png" width="80" height="80" alt="">
-    <h3 id="installTitle" data-en="Phantom wallet not detected">Phantom no detectada</h3>
-    <p data-en="This site connects to Phantom on desktop through its browser extension. If you use the Phantom desktop app, open yieldlean.farm inside Phantom's built-in browser.">Esta web se conecta a Phantom en escritorio mediante su extensión de navegador. Si usas la app de escritorio de Phantom, abre yieldlean.farm en el navegador integrado de Phantom.</p>
-    <ol>
-      <li data-en="Install Phantom for desktop (Chrome, Brave, Firefox or Edge).">Instala Phantom para escritorio (Chrome, Brave, Firefox o Edge).</li>
-      <li data-en="Get Phantom, create or import your wallet and switch to Mainnet.">Consigue Phantom, crea o importa tu wallet y cambia a Mainnet.</li>
-      <li data-en="Come back to this page and click Connect Phantom again.">Vuelve a esta página y pulsa Conectar Phantom de nuevo.</li>
-    </ol>
+    <img class="pixel-art" src="img/icons/wallet.png" width="64" height="64" alt="">
+    <h3 id="walletDialogTitle" data-en="Connect a Solana wallet">Conecta una wallet de Solana</h3>
+    <p data-en="Choose a detected wallet. Phantom, Solflare, Backpack and other Wallet Standard wallets are supported.">Elige una wallet detectada. Se admiten Phantom, Solflare, Backpack y otras wallets Wallet Standard.</p>
+    <div id="walletList" class="wallet-list" aria-live="polite"></div>
+    <div id="walletNone" class="wallet-none" hidden>
+      <div class="note warn-note" id="walletNoneReason" data-en="No compatible wallet detected in this browser.">No se detectó ninguna wallet compatible en este navegador.</div>
+      <ol class="wallet-help">
+        <li data-en="Make sure Phantom (or Solflare/Backpack) is installed and enabled in THIS browser and unlocked.">Asegúrate de que Phantom (o Solflare/Backpack) está instalada y habilitada en ESTE navegador y desbloqueada.</li>
+        <li data-en="Phantom only injects on https://, localhost or 127.0.0.1 — never on file:// or inside iframes.">Phantom solo inyecta en https://, localhost o 127.0.0.1 — nunca en file:// ni dentro de iframes.</li>
+        <li data-en="Reload this page after enabling the extension, then press Retry detection.">Recarga esta página tras habilitar la extensión y pulsa Reintentar detección.</li>
+      </ol>
+    </div>
+    <div class="wallet-diag-row">
+      <button type="button" class="btn ghost small" id="btnRetryWallets" data-en="Retry detection">Reintentar detección</button>
+      <button type="button" class="btn ghost small" id="btnToggleDiag" data-en="Diagnostics">Diagnóstico</button>
+      <a class="btn ghost small" id="linkPhantom" target="_blank" rel="noopener" data-en="Get Phantom ↗">Consigue Phantom ↗</a>
+    </div>
+    <pre id="walletDiag" class="wallet-diag" hidden></pre>
+    <p class="fine" data-en="Security: this site never asks for your seed phrase. Connecting only shares your public address; every transaction is simulated, previewed and must be approved inside your wallet.">Seguridad: esta web nunca pide tu frase semilla. Conectar solo comparte tu dirección pública; cada transacción se simula, se muestra y debe aprobarse dentro de tu wallet.</p>
+  </div>
+</dialog>
+
+<!-- Vista previa + simulación de transacción -->
+<dialog id="txPreviewDialog" class="pixel-dialog" aria-labelledby="txPreviewTitle">
+  <div class="dialog-card tx-preview-card">
+    <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar">×</button>
+    <div class="panel-top"><span class="tag" data-en="TRANSACTION PREVIEW">VISTA PREVIA DE TRANSACCIÓN</span><span class="pill" id="txPreviewSim">…</span></div>
+    <h3 id="txPreviewTitle">…</h3>
+    <dl id="txPreviewLines" class="tx-preview-lines"></dl>
+    <div class="note warn-note" id="txPreviewWarning" hidden></div>
+    <p class="fine" id="txPreviewSimText"></p>
+    <p class="fine" data-en="Check the program ID, amounts and wallet in your wallet's own approval screen. We never ask for your seed phrase.">Comprueba el program ID, los importes y la wallet en la pantalla de aprobación de tu wallet. Nunca pedimos tu frase semilla.</p>
     <div class="cta">
-      <a class="btn primary" id="linkPhantom" target="_blank" rel="noopener" data-en="Install Phantom ↗">Instalar Phantom ↗</a>
-      <button type="button" class="btn ghost" data-close-dialog data-en="Close">Cerrar</button>
+      <button type="button" class="btn ghost" id="txPreviewCancel" data-en="Cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="txPreviewSign" data-en="Sign in wallet">Firmar en wallet</button>
     </div>
   </div>
 </dialog>

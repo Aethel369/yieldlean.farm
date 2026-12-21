@@ -14,6 +14,7 @@ import {
   createAssociatedTokenAccountIdempotentInstruction,
 } from "@solana/spl-token";
 import bs58 from "bs58";
+import { getWallets } from "@wallet-standard/app";
 
 (function () {
   "use strict";
@@ -46,7 +47,7 @@ import bs58 from "bs58";
       heroClosed: "Fair Launch cerrado · esperando Finalize",
       heroRefund: "Refunds abiertos · desde el 30 dic 2026",
       cd: { notice: "Abre en", open: "Cierra en", closed: "Cerrado", refund: "Refunds" },
-      connect: "Conectar Phantom", connecting: "Conectando…",
+      connect: "Conectar wallet", connecting: "Conectando…",
       connectedToast: "Wallet conectada", disconnectedToast: "Wallet desconectada",
       cancelled: "Conexión cancelada", connectFail: "No se pudo conectar Phantom",
       noKey: "Phantom no devolvió una dirección pública"
@@ -68,7 +69,7 @@ import bs58 from "bs58";
       heroClosed: "Fair Launch closed · awaiting Finalize",
       heroRefund: "Refunds open · since 30 Dec 2026",
       cd: { notice: "Opens in", open: "Closes in", closed: "Closed", refund: "Refunds" },
-      connect: "Connect Phantom", connecting: "Connecting…",
+      connect: "Connect wallet", connecting: "Connecting…",
       connectedToast: "Wallet connected", disconnectedToast: "Wallet disconnected",
       cancelled: "Connection cancelled", connectFail: "Could not connect Phantom",
       noKey: "Phantom did not return a public key"
@@ -101,6 +102,7 @@ import bs58 from "bs58";
   setAllLinks(["linkThreat", "fThreat"], C.links.threatModel);
   setAllLinks(["linkAudit", "fAudit"], C.links.auditDoc);
   setAllLinks(["linkToken", "fToken", "fToken2"], C.links.tokenPage);
+  setAllLinks(["linkSecurityAudit"], C.links.auditDoc);
   setAllLinks(["fX"], C.links.x);
   setAllLinks(["linkPhantom", "linkPhantom2", "fPhantom"], C.phantomDownload || "https://phantom.com/download");
 
@@ -294,20 +296,118 @@ import bs58 from "bs58";
   }
 
   /* =================================================================
-     Phantom wallet
+     Wallet manager — Phantom/Solflare/Backpack + Wallet Standard
      ================================================================= */
+  const walletsApi = getWallets();
+  let standardWalletsList = [];
+  const refreshStandardWallets = () => {
+    try {
+      standardWalletsList = walletsApi.get().filter((w) =>
+        w && Array.isArray(w.chains) && w.chains.includes("solana:mainnet") &&
+        w.features && w.features["standard:connect"] &&
+        w.features["solana:signTransaction"]
+      );
+    } catch (_) { standardWalletsList = []; }
+    return standardWalletsList;
+  };
+  try {
+    walletsApi.on("register", () => { refreshStandardWallets(); if (isWalletDialogOpen()) renderWalletList(); });
+    walletsApi.on("unregister", () => { refreshStandardWallets(); if (isWalletDialogOpen()) renderWalletList(); });
+  } catch (_) {}
+
+  const WALLET_ICON = "img/icons/wallet.png";
+  // Phantom inyecta en https/localhost; aceptamos el provider aunque isPhantom falte,
+  // porque algunas versiones exponen window.phantom.solana sin el flag booleano.
   const providerAvailable = () => {
-    if (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) return window.phantom.solana;
-    if (window.solana && window.solana.isPhantom) return window.solana;
+    const ph = window.phantom && window.phantom.solana;
+    if (ph && typeof ph.connect === "function") return ph;
+    if (window.solana && typeof window.solana.connect === "function" && window.solana.isPhantom) return window.solana;
     return null;
   };
 
+  function safeIcon(icon) {
+    if (typeof icon === "string" && /^data:image\/(svg\+xml|png|webp);/i.test(icon)) return icon;
+    return WALLET_ICON;
+  }
+
+  function discoverWallets() {
+    const out = [];
+    const seenProviders = [];
+    const addDirect = (id, name, p) => {
+      if (!p || typeof p.connect !== "function" || seenProviders.includes(p)) return;
+      seenProviders.push(p);
+      out.push({ id, name, icon: WALLET_ICON, kind: "direct", provider: p });
+    };
+    const ph = providerAvailable();
+    if (ph) addDirect("phantom", "Phantom", ph);
+    if (window.solflare && typeof window.solflare.connect === "function") addDirect("solflare", "Solflare", window.solflare);
+    const bp = (window.backpack && typeof window.backpack.connect === "function") ? window.backpack :
+      (window.xnft && window.xnft.solana && typeof window.xnft.solana.connect === "function" ? window.xnft.solana : null);
+    if (bp) addDirect("backpack", "Backpack", bp);
+    if (window.solana && typeof window.solana.connect === "function" && !seenProviders.includes(window.solana)) {
+      const nm = window.solana.isPhantom ? "Phantom" : window.solana.isSolflare ? "Solflare" : window.solana.isBackpack ? "Backpack" : "Injected Solana wallet";
+      addDirect("injected", nm, window.solana);
+    }
+    for (const w of refreshStandardWallets()) {
+      const nm = String(w.name || "Wallet");
+      const key = nm.toLowerCase();
+      const dup = out.some((a) => a.name.toLowerCase() === key ||
+        (a.id === "phantom" && key.includes("phantom")) ||
+        (a.id === "solflare" && key.includes("solflare")) ||
+        (a.id === "backpack" && key.includes("backpack")));
+      if (dup) continue;
+      out.push({ id: "std:" + nm, name: nm, icon: safeIcon(w.icon), kind: "standard", wallet: w });
+    }
+    return out;
+  }
+
   let provider = null;
+  let standardWallet = null;
+  let standardAccount = null;
+  let activeAdapter = null;
   let walletKey = null;
   let connecting = false;
   let balanceReq = 0;
   const boundProviders = new WeakSet();
+  const boundStandard = new WeakSet();
   let platformReady = false;
+  let walletDiagOpen = false;
+  let lastWalletSig = "";
+  let lastConnectError = "";
+
+  function isWalletDialogOpen() {
+    const d = $("walletDialog");
+    return !!(d && (d.open || d.hasAttribute("open")));
+  }
+
+  function walletEnvironmentProblem() {
+    if (location.protocol === "file:") {
+      return tr("Estás abriendo la web desde file://. Phantom y otras wallets solo inyectan su provider en https://, http://localhost o 127.0.0.1. Usa la URL publicada https://aethel369.github.io/solana-yield-farm-lean/ o sirve la carpeta por localhost.",
+        "You are opening the site from file://. Phantom and other wallets only inject their provider on https://, http://localhost or 127.0.0.1. Use the published URL https://aethel369.github.io/solana-yield-farm-lean/ or serve the folder from localhost.");
+    }
+    if (window.self !== window.top) {
+      return tr("La web está dentro de un iframe; las wallets no inyectan su provider en iframes. Abre la página directamente en una pestaña.",
+        "This site is inside an iframe; wallets do not inject their provider into iframes. Open the page directly in a tab.");
+    }
+    return tr("No se detectó ninguna wallet compatible en este navegador (Phantom, Solflare, Backpack o Wallet Standard).",
+      "No compatible wallet detected in this browser (Phantom, Solflare, Backpack or Wallet Standard).");
+  }
+
+  function walletDiagnostics() {
+    const ph = window.phantom && window.phantom.solana;
+    const lines = [
+      "url: " + location.href,
+      "protocol: " + location.protocol + " | secureContext: " + !!window.isSecureContext,
+      "inIframe: " + (window.self !== window.top),
+      "window.phantom.solana: " + !!ph + (ph && ph.isPhantom !== undefined ? " (isPhantom=" + ph.isPhantom + ")" : ""),
+      "window.solana: " + !!window.solana + (window.solana && window.solana.isPhantom !== undefined ? " (isPhantom=" + window.solana.isPhantom + ")" : ""),
+      "window.solflare: " + !!window.solflare + " | window.backpack: " + !!window.backpack + " | window.xnft: " + !!window.xnft,
+      "wallet-standard: " + (refreshStandardWallets().map((w) => w.name).join(", ") || "none"),
+      "detected: " + (discoverWallets().map((a) => a.name).join(", ") || "none"),
+      "ua: " + navigator.userAgent
+    ];
+    return lines.join("\n");
+  }
 
   function updateWalletUI() {
     const connected = !!walletKey;
@@ -323,6 +423,12 @@ import bs58 from "bs58";
     if ($("btnConnectHero")) {
       $("btnConnectHero").dataset.state = connected ? "connected" : "disconnected";
       $("btnConnectHero").disabled = connecting;
+    }
+    if ($("walletProviderTag")) $("walletProviderTag").textContent = activeAdapter ? activeAdapter.name.toUpperCase() : "WALLET";
+    if ($("walletActiveName")) {
+      $("walletActiveName").textContent = connected && activeAdapter
+        ? tr("Conectada con ", "Connected with ") + activeAdapter.name + tr(" · firma solo en tu wallet", " · signing only in your wallet")
+        : "";
     }
     if (connected) {
       if ($("walletAddress")) $("walletAddress").textContent = walletKey;
@@ -372,6 +478,10 @@ import bs58 from "bs58";
   function clearWalletState() {
     walletKey = null;
     balanceReq++;
+    activeAdapter = null;
+    standardWallet = null;
+    standardAccount = null;
+    provider = null;
     if ($("walletSol")) $("walletSol").textContent = "—";
     if ($("walletYl")) $("walletYl").textContent = "—";
     if ($("walletAddress")) $("walletAddress").textContent = "…";
@@ -399,39 +509,144 @@ import bs58 from "bs58";
     } catch (_) {}
   }
 
-  function showInstallDialog() {
-    const d = $("installDialog");
-    if (!d) return;
-    if (typeof d.showModal === "function") { try { d.showModal(); return; } catch (_) {} }
-    d.setAttribute("open", "");
-  }
-
-  async function connectWallet() {
-    if (connecting) return;
-    const p = providerAvailable();
-    if (!p) { showInstallDialog(); return; }
-    provider = p;
-    bindProvider(p);
-    connecting = true;
-    updateWalletUI();
-    try {
-      const resp = await p.connect();
-      const pk = (resp && resp.publicKey) || p.publicKey;
-      if (!pk) throw new Error("no-key");
-      setWallet(pk, { refresh: true });
-      showToast(T[lang].connectedToast);
-    } catch (err) {
-      if (err && err.code === 4001) showToast(T[lang].cancelled);
-      else if (err && err.message === "no-key") showToast(T[lang].noKey);
-      else showToast(T[lang].connectFail);
-    } finally {
-      connecting = false;
-      updateWalletUI();
+  function bindStandardWallet(w) {
+    if (!w || boundStandard.has(w)) return;
+    boundStandard.add(w);
+    const ev = w.features && w.features["standard:events"];
+    if (ev && typeof ev.on === "function") {
+      try {
+        ev.on("change", (changes) => {
+          if (!activeAdapter || activeAdapter.wallet !== w) return;
+          const accounts = (changes && changes.accounts) || w.accounts || [];
+          const acc = accounts.find((x) => x.address && (x.chains || []).includes("solana:mainnet")) || accounts[0];
+          if (acc) { standardAccount = acc; setWallet(acc.address, { refresh: true }); }
+          else clearWalletState();
+        });
+      } catch (_) {}
     }
   }
 
+  function walletKindLabel(a) {
+    return a.kind === "standard"
+      ? tr("Wallet Standard · firma en tu wallet", "Wallet Standard · signs in your wallet")
+      : tr("Extensión detectada en este navegador", "Extension detected in this browser");
+  }
+
+  async function connectStandard(a) {
+    const w = a.wallet;
+    const feat = w.features && w.features["standard:connect"];
+    if (!feat || typeof feat.connect !== "function") throw new Error(tr("Esta wallet no expone standard:connect", "This wallet does not expose standard:connect"));
+    const res = await feat.connect();
+    const accounts = (res && Array.isArray(res.accounts) && res.accounts.length) ? res.accounts : (w.accounts || []);
+    const account = accounts.find((acc) => acc.address && (!acc.chains || acc.chains.includes("solana:mainnet"))) || accounts[0];
+    if (!account || !account.address) throw new Error("no-key");
+    standardWallet = w;
+    standardAccount = account;
+    provider = null;
+    activeAdapter = a;
+    bindStandardWallet(w);
+    setWallet(account.address, { refresh: true });
+  }
+
+  async function connectAdapter(a) {
+    if (!a || connecting) return;
+    connecting = true;
+    lastConnectError = "";
+    renderWalletList(true);
+    updateWalletUI();
+    try {
+      if (a.kind === "standard") {
+        await connectStandard(a);
+      } else {
+        const p = a.provider;
+        provider = p;
+        standardWallet = null;
+        standardAccount = null;
+        activeAdapter = a;
+        bindProvider(p);
+        const resp = await p.connect();
+        const pk = (resp && resp.publicKey) || p.publicKey;
+        if (!pk) throw new Error("no-key");
+        setWallet(pk, { refresh: true });
+      }
+      connecting = false;
+      updateWalletUI();
+      closeDialogs();
+      showToast(T[lang].connectedToast);
+    } catch (err) {
+      connecting = false;
+      updateWalletUI();
+      const msg = err && err.code === 4001 ? T[lang].cancelled
+        : err && err.message === "no-key" ? T[lang].noKey
+        : (err && err.message) || T[lang].connectFail;
+      lastConnectError = msg;
+      activeAdapter = null;
+      standardWallet = null;
+      standardAccount = null;
+      provider = null;
+      showToast(msg);
+      renderWalletList(true);
+    }
+  }
+
+  function renderWalletList(force) {
+    const list = discoverWallets();
+    const sig = list.map((a) => a.id).join("|") + "|" + (connecting ? "c" : "") + "|" + (lastConnectError || "") + "|" + lang;
+    if ($("walletDiag")) $("walletDiag").textContent = walletDiagnostics();
+    if (!force && sig === lastWalletSig) return;
+    lastWalletSig = sig;
+    const wrap = $("walletList");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    const none = $("walletNone");
+    if (!list.length) {
+      if (none) none.hidden = false;
+      if ($("walletNoneReason")) $("walletNoneReason").textContent = walletEnvironmentProblem();
+    } else {
+      if (none) none.hidden = true;
+      for (const a of list) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "wallet-option";
+        b.disabled = connecting;
+        const icon = safeIcon(a.icon);
+        const active = activeAdapter && activeAdapter.id === a.id ? ` <span class="provider-pill">${esc(tr("activa", "active"))}</span>` : "";
+        b.innerHTML = `<img class="w-ico" src="${esc(icon)}" alt=""><span class="w-txt"><span class="w-name">${esc(a.name)}${active}</span><span class="w-kind">${esc(walletKindLabel(a))}</span></span><span class="w-go">${esc(connecting ? tr("Conectando…", "Connecting…") : tr("Conectar", "Connect"))}</span>`;
+        b.addEventListener("click", () => connectAdapter(a));
+        wrap.appendChild(b);
+      }
+    }
+    if (lastConnectError && none) {
+      none.hidden = false;
+      if ($("walletNoneReason")) $("walletNoneReason").textContent = lastConnectError;
+    }
+  }
+
+  function openWalletModal() {
+    const d = $("walletDialog");
+    lastConnectError = "";
+    lastWalletSig = "";
+    refreshStandardWallets();
+    renderWalletList(true);
+    watchForWallets(4000);
+    if (!d) return;
+    if (typeof d.showModal === "function") {
+      try { if (!d.open) d.showModal(); return; } catch (_) {}
+    }
+    d.setAttribute("open", "");
+  }
+  const showInstallDialog = openWalletModal;
+  const connectWallet = openWalletModal;
+
   async function disconnectWallet() {
-    try { if (provider && typeof provider.disconnect === "function") await provider.disconnect(); } catch (_) {}
+    try {
+      if (activeAdapter && activeAdapter.kind === "standard" && standardWallet) {
+        const f = standardWallet.features && standardWallet.features["standard:disconnect"];
+        if (f && typeof f.disconnect === "function") await f.disconnect();
+      } else if (provider && typeof provider.disconnect === "function") {
+        await provider.disconnect();
+      }
+    } catch (_) {}
     clearWalletState();
     showToast(T[lang].disconnectedToast);
   }
@@ -444,8 +659,24 @@ import bs58 from "bs58";
     try {
       const resp = await p.connect({ onlyIfTrusted: true });
       const pk = (resp && resp.publicKey) || p.publicKey;
-      if (pk) setWallet(pk, { refresh: true });
+      if (!pk) return;
+      activeAdapter = discoverWallets().find((a) => a.kind === "direct" && a.provider === p) ||
+        { id: "phantom", name: "Phantom", icon: WALLET_ICON, kind: "direct", provider: p };
+      setWallet(pk, { refresh: true });
     } catch (_) { /* not trusted yet */ }
+  }
+
+  let walletWatchTimer = null;
+  function watchForWallets(ms) {
+    refreshStandardWallets();
+    const start = Date.now();
+    clearTimeout(walletWatchTimer);
+    const tick = () => {
+      refreshStandardWallets();
+      if (isWalletDialogOpen()) renderWalletList();
+      if (Date.now() - start < (ms || 9000)) walletWatchTimer = setTimeout(tick, 400);
+    };
+    tick();
   }
 
   /* =================================================================
@@ -1033,21 +1264,147 @@ import bs58 from "bs58";
     throw new Error(tr("Transacción enviada pero aún sin confirmar; revisa el Explorer.", "Transaction sent but not confirmed yet; check the Explorer."));
   }
 
-  async function sendTx(ixs, extraSigners = []) {
-    if (!walletKey) throw new Error("wallet");
+  function errorFromLogs(logs) {
+    for (const line of logs || []) {
+      const m = /custom program error: 0x([0-9a-f]+)/i.exec(String(line));
+      if (m) {
+        const code = parseInt(m[1], 16);
+        if (ERROR_MAP[code]) return tr(ERROR_MAP[code][0], ERROR_MAP[code][1]);
+        return "Custom error " + code;
+      }
+      if (/insufficient lamports|insufficient funds/i.test(String(line))) return tr("SOL insuficiente para fees/rent", "Not enough SOL for fees/rent");
+    }
+    return null;
+  }
+  function decodeSimError(errObj, logs) {
+    const fromLogs = errorFromLogs(logs);
+    if (fromLogs) return fromLogs;
+    const txt = JSON.stringify(errObj);
+    const m = /"Custom":\s*(\d+)/.exec(txt);
+    if (m && ERROR_MAP[Number(m[1])]) return tr(ERROR_MAP[Number(m[1])][0], ERROR_MAP[Number(m[1])][1]);
+    return txt;
+  }
+
+  async function signTransactionWithWallet(tx) {
+    if (activeAdapter && activeAdapter.kind === "standard" && standardWallet) {
+      const feat = standardWallet.features && standardWallet.features["solana:signTransaction"];
+      if (!feat || typeof feat.signTransaction !== "function") throw new Error(tr("Esta wallet no soporta firma de transacciones Solana", "This wallet does not support Solana transaction signing"));
+      let account = standardAccount || (standardWallet.accounts || []).find((a) => (a.chains || []).includes("solana:mainnet")) || (standardWallet.accounts || [])[0];
+      if (!account) throw new Error(tr("La wallet no tiene una cuenta Solana activa", "Wallet has no active Solana account"));
+      const bytes = tx.serialize({ requireAllSignatures: false, verifySignatures: false });
+      const res = await feat.signTransaction({ transaction: bytes, account, chain: "solana:mainnet" });
+      const item = Array.isArray(res) ? res[0] : res;
+      const signedBytes = item && (item.signedTransaction || item.transaction);
+      if (!signedBytes) throw new Error(tr("La wallet no devolvió la transacción firmada", "Wallet did not return the signed transaction"));
+      return { serialize: () => signedBytes };
+    }
     if (!provider || typeof provider.signTransaction !== "function") {
-      // Reintenta detectar provider (por si se instaló después)
       const p = providerAvailable();
       if (p) { provider = p; bindProvider(p); }
     }
-    if (!provider || typeof provider.signTransaction !== "function") throw new Error(tr("Phantom no está disponible para firmar", "Phantom is not available to sign"));
+    if (!provider || typeof provider.signTransaction !== "function") throw new Error(tr("La wallet no está disponible para firmar", "Wallet is not available to sign"));
+    return await provider.signTransaction(tx);
+  }
+
+  let txPreviewResolver = null;
+  function askTxPreview(meta, sim) {
+    return new Promise((resolve) => {
+      txPreviewResolver = resolve;
+      const d = $("txPreviewDialog");
+      if (!d) { resolve(false); return; }
+      if ($("txPreviewTitle")) $("txPreviewTitle").textContent = meta.title;
+      const dl = $("txPreviewLines");
+      if (dl) {
+        dl.innerHTML = "";
+        const rows = (meta.lines || []).slice();
+        rows.push([tr("Programa", "Program"), C.program, "mono"]);
+        rows.push([tr("Red", "Network"), (C.cluster || "mainnet-beta") + (activeAdapter ? " · " + activeAdapter.name : ""), ""]);
+        for (const row of rows) {
+          const dt = document.createElement("dt");
+          dt.textContent = row[0];
+          const dd = document.createElement("dd");
+          dd.textContent = row[1];
+          if (row[2]) dd.className = row[2];
+          dl.appendChild(dt);
+          dl.appendChild(dd);
+        }
+      }
+      const warn = $("txPreviewWarning");
+      if (warn) {
+        warn.hidden = !meta.warning;
+        warn.textContent = meta.warning || "";
+        warn.className = meta.danger ? "note warn-note" : "note";
+      }
+      const pill = $("txPreviewSim");
+      if (pill) {
+        if (sim.ok) { pill.textContent = tr("SIMULACIÓN OK", "SIMULATION OK"); pill.className = "pill ok"; }
+        else { pill.textContent = tr("SIMULACIÓN NO DISPONIBLE", "SIMULATION UNAVAILABLE"); pill.className = "pill warn"; }
+      }
+      const simText = $("txPreviewSimText");
+      if (simText) {
+        simText.textContent = sim.ok
+          ? tr(`Simulación correcta: ~${fmtInt(sim.units || 0)} compute units; la transacción no falla con el estado on-chain actual.`, `Simulation succeeded: ~${fmtInt(sim.units || 0)} compute units; the transaction does not fail against current on-chain state.`)
+          : tr("No se pudo simular ahora (RPC ocupado); tu wallet hará su propia simulación y aviso al firmar.", "Simulation unavailable right now (RPC busy); your wallet will run its own simulation and warning when signing.");
+      }
+      const signBtn = $("txPreviewSign");
+      if (signBtn) {
+        signBtn.textContent = tr("Firmar en ", "Sign in ") + (activeAdapter ? activeAdapter.name : tr("wallet", "wallet"));
+        signBtn.className = meta.danger ? "btn danger" : "btn primary";
+      }
+      if (typeof d.showModal === "function") { try { if (!d.open) d.showModal(); return; } catch (_) {} }
+      d.setAttribute("open", "");
+    });
+  }
+  function resolveTxPreview(value) {
+    const r = txPreviewResolver;
+    txPreviewResolver = null;
+    const d = $("txPreviewDialog");
+    if (d) { try { if (d.open) d.close(); else d.removeAttribute("open"); } catch (_) { d.removeAttribute("open"); } }
+    if (r) r(value);
+  }
+  on("txPreviewCancel", "click", () => resolveTxPreview(false));
+  on("txPreviewSign", "click", () => resolveTxPreview(true));
+  if ($("txPreviewDialog")) $("txPreviewDialog").addEventListener("close", () => {
+    if (txPreviewResolver) { const r = txPreviewResolver; txPreviewResolver = null; r(false); }
+  });
+
+  async function sendTx(ixs, extraSigners = [], meta = {}) {
+    if (!walletKey) throw new Error("wallet");
     const c = conn();
     const ownerPk = new PublicKey(walletKey);
     const { blockhash } = await c.getLatestBlockhash("confirmed");
     const tx = new Transaction({ feePayer: ownerPk, recentBlockhash: blockhash });
     for (const ix of ixs) tx.add(ix);
     if (extraSigners.length) tx.sign(...extraSigners);
-    const signed = await provider.signTransaction(tx);
+
+    // Simulación previa por JSON-RPC (web3.simulateTransaction es rechazado por algunos RPC):
+    // si la transacción fallaría, no se pide firma.
+    let sim = { ok: false, units: 0, unavailable: true };
+    let simErrText = null;
+    try {
+      const rawSim = tx.serialize({ requireAllSignatures: false, verifySignatures: false });
+      const simRes = await rpcCall("simulateTransaction", [
+        Buffer.from(rawSim).toString("base64"),
+        { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" }
+      ]);
+      const val = simRes && simRes.value;
+      if (val && val.err) simErrText = decodeSimError(val.err, val.logs || []);
+      else sim = { ok: true, units: (val && val.unitsConsumed) || 0 };
+    } catch (e) {
+      // Error de red al simular: seguimos mostrando vista previa con aviso; la wallet simula igualmente.
+      console.warn("simulation unavailable", e);
+    }
+    if (simErrText) throw new Error(simErrText);
+
+    const approved = await askTxPreview(meta, sim);
+    if (!approved) {
+      const err = new Error(tr("Transacción cancelada por el usuario.", "Transaction cancelled by the user."));
+      err.cancelled = true;
+      throw err;
+    }
+
+    setTxStatus(tr("Esperando firma en tu wallet…", "Waiting for wallet signature…"));
+    const signed = await signTransactionWithWallet(tx);
     const raw = signed.serialize();
     const sig = await c.sendRawTransaction(raw, { skipPreflight: false, maxRetries: 3 });
     try {
@@ -1063,7 +1420,7 @@ import bs58 from "bs58";
   async function runAction(btnEl, fn) {
     if (txBusy) return;
     setBusy(true);
-    setTxStatus(tr("Esperando firma en Phantom…", "Waiting for Phantom signature…"));
+    setTxStatus(tr("Preparando y simulando transacción…", "Preparing and simulating transaction…"));
     try {
       const sig = await fn();
       setTxStatus(tr("Transacción confirmada.", "Transaction confirmed."), "ok", sig);
@@ -1071,6 +1428,11 @@ import bs58 from "bs58";
       await refreshPlatform({ clearBalances: true });
       return sig;
     } catch (e) {
+      if (e && e.cancelled) {
+        setTxStatus(tr("Cancelado. No se firmó ninguna transacción.", "Cancelled. No transaction was signed."));
+        setBusy(false);
+        return null;
+      }
       console.error(e);
       setTxStatus(await describeTxError(e), "err", e && e.signature);
       setBusy(false);
@@ -1079,8 +1441,10 @@ import bs58 from "bs58";
   }
 
   function requireWallet() {
-    if (!walletKey) { showToast(tr("Conecta Phantom primero", "Connect Phantom first")); return false; }
-    if (!providerAvailable() && !provider) { showInstallDialog(); return false; }
+    if (!walletKey) { openWalletModal(); return false; }
+    const canSign = (activeAdapter && activeAdapter.kind === "standard" && standardWallet && standardWallet.features && standardWallet.features["solana:signTransaction"]) ||
+      (provider && typeof provider.signTransaction === "function") || providerAvailable();
+    if (!canSign) { openWalletModal(); return false; }
     return true;
   }
 
@@ -1145,7 +1509,14 @@ import bs58 from "bs58";
       }
       const [authority] = authorityOf(new PublicKey(f.key));
       ixs.push(posIx(1, new PublicKey(f.key), posPk, owner, userStake, new PublicKey(f.stakeVault), stakeMintPk, authority, f.stakeTokenProgram, raw, posSigner));
-      const sig = await sendTx(ixs, signers);
+      const sig = await sendTx(ixs, signers, {
+        title: tr("Depositar stake en la granja", "Deposit stake into the farm"),
+        lines: [
+          [tr("Cantidad", "Amount"), `${fmtUnits(raw, f.stakeDecimals, 6)} ${tokenLabel(f.stakeMint)}`],
+          [tr("Granja", "Farm"), f.key, "mono"],
+          [tr("Posición", "Position"), posSigner ? tr("Nueva posición (se crea y firma)", "New position (created and signed)") : posPk.toBase58(), posSigner ? "" : "mono"]
+        ]
+      });
       if ($("depositAmount")) $("depositAmount").value = "";
       return sig;
     });
@@ -1169,7 +1540,15 @@ import bs58 from "bs58";
         createAssociatedTokenAccountIdempotentInstruction(owner, userStake, owner, stakeMintPk, f.stakeTokenProgram),
         posIx(2, new PublicKey(f.key), new PublicKey(pos.key), owner, userStake, new PublicKey(f.stakeVault), stakeMintPk, authority, f.stakeTokenProgram, raw, false)
       ];
-      const sig = await sendTx(ixs, []);
+      const sig = await sendTx(ixs, [], {
+        title: tr("Retirar stake de la granja", "Withdraw stake from the farm"),
+        lines: [
+          [tr("Cantidad", "Amount"), `${fmtUnits(raw, f.stakeDecimals, 6)} ${tokenLabel(f.stakeMint)}`],
+          [tr("Granja", "Farm"), f.key, "mono"],
+          [tr("Posición", "Position"), pos.key, "mono"]
+        ],
+        warning: tr("Las recompensas pendientes se conservan en tu posición para reclamarlas después.", "Pending rewards stay in your position so you can claim them later.")
+      });
       if ($("withdrawAmount")) $("withdrawAmount").value = "";
       return sig;
     });
@@ -1189,7 +1568,16 @@ import bs58 from "bs58";
         createAssociatedTokenAccountIdempotentInstruction(owner, userReward, owner, rewardMintPk, f.rewardTokenProgram),
         posIx(4, new PublicKey(f.key), new PublicKey(pos.key), owner, userReward, new PublicKey(f.rewardVault), rewardMintPk, authority, f.rewardTokenProgram, undefined, false)
       ];
-      return await sendTx(ixs, []);
+      const acc = currentSlot !== null ? accrueAt(f, currentSlot) : { accW: f.accW, accF: f.accF };
+      const owed = owedAt(pos, acc.accW, acc.accF);
+      return await sendTx(ixs, [], {
+        title: tr("Reclamar recompensas", "Claim rewards"),
+        lines: [
+          [tr("Recompensas reclamables", "Claimable rewards"), owed >= 0n ? `${fmtUnits(owed, f.rewardDecimals, 6)} ${tokenLabel(f.rewardMint)}` : "—"],
+          [tr("Granja", "Farm"), f.key, "mono"],
+          [tr("Posición", "Position"), pos.key, "mono"]
+        ]
+      });
     });
   });
 
@@ -1200,7 +1588,14 @@ import bs58 from "bs58";
     await runAction($("btnHarvest"), async () => {
       const owner = new PublicKey(walletKey);
       const ix = posIx(3, new PublicKey(f.key), owner, owner, owner, owner, owner, owner, TOKEN_PROGRAM_ID);
-      return await sendTx([ix], []);
+      return await sendTx([ix], [], {
+        title: tr("Actualizar calendario de la granja (harvest)", "Update the farm calendar (harvest)"),
+        lines: [
+          [tr("Granja", "Farm"), f.key, "mono"],
+          [tr("Cuenta que firma", "Signing account"), walletKey, "mono"]
+        ],
+        warning: tr("No mueve tus fondos ni tus recompensas: solo actualiza el acumulador de la granja y paga la fee de red.", "It does not move your funds or rewards: it only updates the farm accumulator and pays the network fee.")
+      });
     });
   });
 
@@ -1209,12 +1604,8 @@ import bs58 from "bs58";
     const f = getSelectedFarm();
     const pos = getSelectedPosition();
     if (!f || f.error || !pos || pos.amount === 0n) return;
-    const ok = await askConfirm(
-      tr("Salida de emergencia", "Emergency exit"),
-      tr(`Se devolverán ${fmtUnits(pos.amount, f.stakeDecimals, 6)} ${tokenLabel(f.stakeMint)} de tu stake. Las recompensas no reclamadas se pierden y no se calcula nada de rewards en esta salida.`, `This returns your full stake of ${fmtUnits(pos.amount, f.stakeDecimals, 6)} ${tokenLabel(f.stakeMint)}. Unclaimed rewards are forfeited; no reward math is done in this exit.`),
-      tr("Salir y devolver stake", "Exit and return stake")
-    );
-    if (!ok) return;
+    const accExit = currentSlot !== null ? accrueAt(f, currentSlot) : { accW: f.accW, accF: f.accF };
+    const forfeited = owedAt(pos, accExit.accW, accExit.accF);
     await runAction($("btnExit"), async () => {
       const owner = new PublicKey(walletKey);
       const stakeMintPk = new PublicKey(f.stakeMint);
@@ -1224,7 +1615,17 @@ import bs58 from "bs58";
         createAssociatedTokenAccountIdempotentInstruction(owner, userStake, owner, stakeMintPk, f.stakeTokenProgram),
         posIx(5, new PublicKey(f.key), new PublicKey(pos.key), owner, userStake, new PublicKey(f.stakeVault), stakeMintPk, authority, f.stakeTokenProgram, undefined, false)
       ];
-      return await sendTx(ixs, []);
+      return await sendTx(ixs, [], {
+        title: tr("Salida de emergencia", "Emergency exit"),
+        danger: true,
+        lines: [
+          [tr("Stake devuelto", "Stake returned"), `${fmtUnits(pos.amount, f.stakeDecimals, 6)} ${tokenLabel(f.stakeMint)}`],
+          [tr("Recompensas renunciadas", "Rewards forfeited"), forfeited >= 0n ? `${fmtUnits(forfeited, f.rewardDecimals, 6)} ${tokenLabel(f.rewardMint)}` : "—", "bad"],
+          [tr("Granja", "Farm"), f.key, "mono"],
+          [tr("Posición", "Position"), pos.key, "mono"]
+        ],
+        warning: tr("Esta acción devuelve tu stake completo y RENUNCIA a las recompensas no reclamadas; no se calcula ningún reward en esta salida.", "This returns your full stake and FORFEITS unclaimed rewards; no reward math is done in this exit.")
+      });
     });
   });
 
@@ -1253,7 +1654,7 @@ import bs58 from "bs58";
     const rateStr = $("openRate") ? $("openRate").value.trim() : "";
     const startStr = $("openStart") ? $("openStart").value.trim() : "";
     const stopStr = $("openStop") ? $("openStop").value.trim() : "";
-    if (hint && !walletKey) hint.textContent = tr("Conecta Phantom para abrir una granja.", "Connect Phantom to open a farm.");
+    if (hint && !walletKey) hint.textContent = tr("Conecta una wallet para abrir una granja.", "Connect a wallet to open a farm.");
     if (!rateStr || !startStr || !stopStr || !rewardMintStr) {
       el.textContent = "—";
       if (hint && walletKey) hint.textContent = tr("Completa mint de recompensa, rate, start y stop.", "Fill in reward mint, rate, start and stop.");
@@ -1330,7 +1731,19 @@ import bs58 from "bs58";
         }),
         initIx(farmKeypair.publicKey, owner, funderReward, rewardVault, rewardMintPk, authority, rewardMeta.programId, stakeVault, bump, rateRaw, start, stop)
       ];
-      const sig = await sendTx(ixs, [farmKeypair]);
+      const sig = await sendTx(ixs, [farmKeypair], {
+        title: tr("Abrir una granja permissionless", "Open a permissionless farm"),
+        danger: true,
+        lines: [
+          [tr("Stake mint", "Stake mint"), stakeMintStr, "mono"],
+          [tr("Reward mint", "Reward mint"), rewardMintStr, "mono"],
+          [tr("Rate", "Rate"), `${fmtUnits(rateRaw, rewardMeta.decimals, 6)} ${tokenLabel(rewardMintStr)} / slot`],
+          [tr("Calendario", "Schedule"), `${fmtInt(start)} → ${fmtInt(stop)} (${fmtInt(stop - start)} slots)`],
+          [tr("Presupuesto transferido", "Budget transferred"), `${fmtUnits(budget, rewardMeta.decimals, 6)} ${tokenLabel(rewardMintStr)}`, "bad"],
+          [tr("Nueva granja", "New farm"), farmKeypair.publicKey.toBase58(), "mono"]
+        ],
+        warning: tr("Al abrir se transfiere el presupuesto completo de recompensas al reward vault de la granja. Es permissionless e irreversible: no hay admin, pausa ni forma de recuperar el presupuesto.", "Opening transfers the full reward budget into the farm's reward vault. It is permissionless and irreversible: there is no admin, pause or way to recover the budget.")
+      });
       selectedFarmKey = farmKeypair.publicKey.toBase58();
       return sig;
     });
@@ -1356,6 +1769,63 @@ import bs58 from "bs58";
   }
 
   /* =================================================================
+     security verification
+     ================================================================= */
+  async function sha256Hex(bytes) {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function verifyProgramOnChain() {
+    const btn = $("btnVerifyProgram"), pill = $("securityPill"), out = $("securityResult");
+    if (btn) btn.disabled = true;
+    if (pill) { pill.textContent = tr("VERIFICANDO…", "VERIFYING…"); pill.className = "pill warn"; }
+    if (out) { out.hidden = false; out.className = "security-result"; out.textContent = tr("Consultando programa y ProgramData en mainnet…", "Fetching program and ProgramData from mainnet…"); }
+    try {
+      const [progRes, pdRes] = await Promise.all([
+        withRpc((c) => c.getAccountInfo(PROGRAM_ID, "confirmed")),
+        withRpc((c) => c.getAccountInfo(new PublicKey(C.programData), "confirmed"))
+      ]);
+      if (!progRes) throw new Error(tr("Cuenta del programa no encontrada", "Program account not found"));
+      if (!pdRes) throw new Error(tr("Cuenta ProgramData no encontrada", "ProgramData account not found"));
+      const progData = Buffer.from(progRes.data);
+      const variant = progData.readUInt32LE(0);
+      const pdAddr = new PublicKey(progData.subarray(4, 36)).toBase58();
+      const loaderId = "BPFLoaderUpgradeab1e11111111111111111111111";
+      const pdData = Buffer.from(pdRes.data);
+      const pdVariant = pdData.readUInt32LE(0);
+      const deploySlot = pdData.readBigUInt64LE(4);
+      const hasAuth = pdData[12] === 1;
+      const auth = hasAuth ? new PublicKey(pdData.subarray(13, 45)).toBase58() : null;
+      const bytecode = pdData.subarray(45);
+      const hash = await sha256Hex(bytecode);
+      const checks = [
+        [progRes.executable === true, tr("Programa ejecutable en mainnet", "Program executable on mainnet")],
+        [progRes.owner.toBase58() === loaderId, tr("Loader upgradeable oficial", "Official upgradeable loader")],
+        [variant === 2 && pdAddr === C.programData, tr("ProgramData coincide con config.js", "ProgramData matches config.js")],
+        [pdVariant === 3, tr("Cuenta ProgramData válida", "Valid ProgramData account")],
+        [!hasAuth, tr("Upgrade authority: NINGUNA (inmutable)", "Upgrade authority: NONE (immutable)")],
+        [hash === C.buildHash, tr("SHA-256 del bytecode coincide con buildHash", "Bytecode SHA-256 matches buildHash")]
+      ];
+      const ok = checks.every((c) => c[0]);
+      if (out) {
+        out.className = "security-result " + (ok ? "ok" : "err");
+        out.textContent = checks.map((c) => (c[0] ? "✓ " : "✗ ") + c[1]).join("\n") +
+          `\n\nprogram: ${C.program}\nprogramData: ${pdAddr}\ndeploySlot: ${deploySlot.toString()}\nbytecode: ${bytecode.length} bytes\nsha256: ${hash}` +
+          (auth ? `\nauthority: ${auth}` : "");
+      }
+      if (pill) { pill.textContent = ok ? tr("VERIFICADO", "VERIFIED") : tr("NO COINCIDE", "MISMATCH"); pill.className = "pill " + (ok ? "ok" : "warn"); }
+      showToast(ok ? tr("Programa verificado on-chain ✓", "Program verified on-chain ✓") : tr("La verificación no coincide", "Verification mismatch"));
+    } catch (e) {
+      console.error(e);
+      if (out) { out.hidden = false; out.className = "security-result err"; out.textContent = tr("No se pudo verificar: ", "Could not verify: ") + ((e && e.message) || e); }
+      if (pill) { pill.textContent = tr("ERROR", "ERROR"); pill.className = "pill warn"; }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* =================================================================
      language, nav, boot
      ================================================================= */
   function applyLang(next) {
@@ -1374,6 +1844,7 @@ import bs58 from "bs58";
     updateWalletUI();
     renderPlatform();
     if (!refreshing) setSync(syncError ? tr("ERROR RPC", "RPC ERROR") : currentSlot !== null ? tr("SINCRONIZADO", "SYNCED") : "SYNCING…", syncError);
+    if (isWalletDialogOpen()) renderWalletList(true);
     updateOpenFarmPreview();
   }
 
@@ -1401,14 +1872,36 @@ import bs58 from "bs58";
   on("btnDisconnect", "click", disconnectWallet);
   on("langEs", "click", () => applyLang("es"));
   on("langEn", "click", () => applyLang("en"));
+  on("btnRetryWallets", "click", () => {
+    refreshStandardWallets();
+    lastWalletSig = "";
+    lastConnectError = "";
+    renderWalletList(true);
+    watchForWallets(5000);
+    showToast(tr("Detección reintentada", "Detection retried"));
+  });
+  on("btnToggleDiag", "click", () => {
+    walletDiagOpen = !walletDiagOpen;
+    if ($("walletDiag")) {
+      $("walletDiag").hidden = !walletDiagOpen;
+      $("walletDiag").textContent = walletDiagnostics();
+    }
+  });
+  on("btnVerifyProgram", "click", verifyProgramOnChain);
+
+  if ($("securityPill")) { $("securityPill").textContent = tr("SIN VERIFICAR", "NOT VERIFIED"); $("securityPill").className = "pill"; }
+  window.addEventListener("phantom#initialized", () => { refreshStandardWallets(); if (isWalletDialogOpen()) renderWalletList(true); });
+  window.addEventListener("focus", () => { refreshStandardWallets(); if (isWalletDialogOpen()) renderWalletList(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshStandardWallets(); if (isWalletDialogOpen()) renderWalletList(); } });
 
   applyLang(lang);
   renderPhase();
   setInterval(renderPhase, 1000);
   platformReady = true;
+  watchForWallets(9000);
 
   // Primera carga de la plataforma (independiente de la wallet)
   refreshPlatform();
 
-  window.addEventListener("load", autoConnect);
+  window.addEventListener("load", () => { autoConnect(); watchForWallets(9000); });
 })();

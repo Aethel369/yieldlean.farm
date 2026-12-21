@@ -80,18 +80,37 @@ Detalles de la UI:
 * La primera granja del proyecto (USDC/ISOL) abre tras el settlement del Fair Launch; mientras
   tanto la plataforma muestra las granjas reales existentes y permite abrir granjas permissionless.
 
-## Conexión Phantom (escritorio)
+## Wallets + seguridad
 
-* Detecta `window.phantom.solana` (extensión de navegador de Phantom para escritorio) y, como
-  compatibilidad, `window.solana.isPhantom`. Si no existe, abre el diálogo «Phantom no detectada»
-  con instrucciones y enlace de descarga.
-* `connect()`: pide autorización a Phantom y muestra la dirección pública. Reconexión silenciosa
-  con `connect({ onlyIfTrusted: true })` si el usuario ya confió en el sitio.
-* Escucha eventos `connect`, `disconnect` y `accountChanged` para mantener la UI sincronizada.
+* **Selector de wallet interactivo:** detecta Phantom (`window.phantom.solana`, aunque alguna
+  versión no exponga el flag `isPhantom`), Solflare (`window.solflare`), Backpack
+  (`window.backpack` / `window.xnft.solana`), cualquier proveedor inyectado en `window.solana` y
+  wallets **Wallet Standard** vía `@wallet-standard/app` (`standard:connect`,
+  `solana:signTransaction`, `standard:events`, `standard:disconnect`). El modal muestra las
+  detectadas, permite reintentar la detección, ver un diagnóstico en vivo
+  (`protocol`, `secureContext`, `inIframe`, flags `window.*` y wallets Standard) y explica los
+  casos habituales: extensión deshabilitada/otro navegador, `file://`, iframes o página sin
+  recargar. La detección se repite durante 9 s tras cargar y al enfocar la pestaña.
+* **Causa típica de «Phantom instalada pero no detectada»:** Phantom solo inyecta su provider en
+  `https://`, `http://localhost` o `127.0.0.1`; no inyecta en `file://` ni en iframes. Si se abre
+  `site/index.html` con doble clic no aparecerá; usar la URL publicada o un servidor local.
+* `connect()` directo o `standard:connect`; reconexión silenciosa con `onlyIfTrusted` para
+  proveedores inyectados; se escuchan `connect`/`disconnect`/`accountChanged` o
+  `standard:events` para mantener la UI sincronizada.
 * Muestra dirección, saldo SOL (`getBalance`) y saldo `$YL` (`getTokenAccountsByOwner`); botones
   para copiar dirección y abrir el Explorer.
-* **No custodial:** la web nunca pide frase semilla ni firma por sí sola; solo construye la
-  transacción y Phantom muestra y aprueba la firma. Privacidad: las consultas van directas del
+* **Vista previa + simulación antes de firmar:** cada acción construye la transacción, la simula
+  por JSON-RPC (`simulateTransaction`, `sigVerify:false`, `replaceRecentBlockhash:true`) y, si la
+  simulación falla, **no** pide firma. Si pasa, abre un modal con el título de la acción, importes,
+  granja, posición, programa, red y compute units; las acciones destructivas (salida de emergencia,
+  abrir granja) se marcan en rojo con el aviso de renuncia/irreversibilidad. Solo tras confirmar
+  se pide la firma a la wallet; cancelar no llama a `signTransaction`.
+* **Panel «Seguridad on-chain»:** botón que verifica en vivo contra mainnet el programa
+  (`executable`, loader upgradeable oficial, ProgramData igual a `config.js`, variante 3, upgrade
+  authority `NONE`, y SHA-256 del bytecode igual a `buildHash`). Muestra el resultado detallado y
+  el pill `VERIFICADO`/`NO COINCIDE`.
+* **No custodial:** la web nunca pide frase semilla ni firma por sí sola; solo construye y simula
+  la transacción para que la wallet la apruebe. Privacidad: las consultas van directas del
   navegador al RPC configurado; no hay backend ni analítica.
 
 ## Datos y mantenimiento
@@ -121,14 +140,19 @@ Comprobaciones realizadas:
 * Carga sin errores en mainnet (bundle con `@solana/web3.js`), lista real con la granja mainnet
   finalizada, estado `FINALIZADA`, lectura de vaults/mints y posición del launcher (`0.699999`
   reclamables).
-* QA en navegador con Phantom simulado: conexión/desconexión, saldos, selector de posición,
-  disposición de botones (depósito bloqueado en granja finalizada, claim/harvest activos), preview
-  de presupuesto al abrir granja, confirmación de salida y cambio ES/EN.
-* **End-to-end en devnet (real, firmado con wallet de prueba):** abrir granja permissionless
-  (152 B, PDA, ATAs de vaults, presupuesto `1.5` tokens), depositar 100 tokens creando posición,
-  retirar 40, reclamar recompensas, harvest, salida de emergencia de los 60 restantes y verificar
-  el estado on-chain tras cada tx. También se verificó la creación de una segunda granja desde la
-  UI (`5` granjas listadas, `Empieza en 101 slots`).
+* QA en navegador con Phantom simulado (incluido el caso sin flag `isPhantom` y detección tardía
+  con el modal abierto), Solflare/Backpack simulados y una wallet Wallet Standard simulada
+  (`wallet-standard:register-wallet`): selector de wallets, diagnóstico, conexión/desconexión,
+  saldos, selector de posición, disposición de botones, preview de presupuesto, **vista previa con
+  simulación OK** (compute units) y cancelación sin firma. Verificación on-chain del programa:
+  `VERIFICADO` con los 6 checks y `sha256 00291c9e…a7185`. Aviso específico al abrir desde
+  `file://`. Cambio ES/EN y responsive (1440/390 sin overflow).
+* **End-to-end en devnet (real, firmado con wallet de prueba):** con el flujo nuevo de vista
+  previa: depósito de 50 tokens creando posición (`SIMULACIÓN OK ~10.781 compute units`, firma
+  Phantom simulada, confirmada on-chain) y retiro de 10 con la wallet **Wallet Standard** simulada
+  (`Firmar en Mock Standard Wallet`, confirmada; stake 40). En la ronda anterior se validaron
+  además abrir granja permissionless, retirar, reclamar, harvest, salida de emergencia y la
+  creación de una segunda granja desde la UI.
 
 ## Desplegar
 
