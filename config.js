@@ -1,6 +1,10 @@
 // Constantes de Yield Lean para el sitio estático. Sin claves ni datos sensibles.
 window.YL_CONFIG = {
+  siteUrl: "https://yieldlean.farm",
   cluster: "mainnet-beta",
+  rpc: "https://docs-demo.solana-mainnet.quiknode.pro/",
+  rpcFallback: "https://api.mainnet-beta.solana.com",
+  phantomDownload: "https://phantom.com/download",
   program: "Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk",
   programData: "AoeXu1TCNvMEJRaJwx9yYjHCdPHd1PHeCXZLC9njCJVF",
   buildHash: "00291c9e4db2814942ae40961a8658301fe62ec3e5a082880ab96e06af5a7185",
