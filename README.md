@@ -129,10 +129,22 @@ la fase se calculan con el reloj del navegador a partir de `opens` (2026-12-21T1
 
 ## Probar en local
 
+**No abrir `site/index.html` con doble clic (`file://`)**: Phantom y las demás wallets solo inyectan
+su provider en `https://`, `http://localhost` o `127.0.0.1`; en `file://` nunca aparecerán. Usa el
+lanzador (sirve la carpeta y abre el navegador en `http://127.0.0.1:8765/`):
+
+```sh
+cd site
+./serve.sh          # o: bash serve.sh   → http://127.0.0.1:8765/
+```
+
+En el Escritorio hay acceso directo: `Abrir Yield Lean Farm.sh` / `Abrir Yield Lean Farm.desktop`.
+Para desarrollo:
+
 ```sh
 cd site
 npm ci && npm run build
-python3 -m http.server 8765
+python3 -m http.server 8765 --bind 127.0.0.1
 # http://127.0.0.1:8765/
 ```
 
