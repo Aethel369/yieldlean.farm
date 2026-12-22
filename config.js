@@ -27,14 +27,14 @@ window.YL_CONFIG = {
     presaleProof: "https://proofs.leanclient.app/launch/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B/mainnet",
     tokenPage: "https://amm.leanclient.app/?t=HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o#token",
     proofPage: "https://proofs.leanclient.app/p/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk",
-    repo: "https://github.com/Aethel369/solana-yield-farm-lean",
+    repo: "https://github.com/Yield-Lean/solana-yield-farm-lean",
     explorerProgram: "https://explorer.solana.com/address/Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk",
     explorerMint: "https://explorer.solana.com/address/HiSNDd11PM6qh2zPsAaSATzWCyFqhGrRBt96V3pYEV5o",
     explorerPresale: "https://explorer.solana.com/address/8bKcCjL4S8zQpHa1m4neYUEQjdKtPtw8wrtFAGr7zD2B",
-    threatModel: "https://github.com/Aethel369/solana-yield-farm-lean/blob/main/THREAT_MODEL.md",
-    fairLaunchDoc: "https://github.com/Aethel369/solana-yield-farm-lean/blob/main/FAIR_LAUNCH.md",
-    auditDoc: "https://github.com/Aethel369/solana-yield-farm-lean/blob/main/AUDIT.md",
-    verifyGuide: "https://github.com/Aethel369/solana-yield-farm-lean/blob/main/MAINNET_CHECKLIST.md"
+    threatModel: "https://github.com/Yield-Lean/solana-yield-farm-lean/blob/main/THREAT_MODEL.md",
+    fairLaunchDoc: "https://github.com/Yield-Lean/solana-yield-farm-lean/blob/main/FAIR_LAUNCH.md",
+    auditDoc: "https://github.com/Yield-Lean/solana-yield-farm-lean/blob/main/AUDIT.md",
+    verifyGuide: "https://github.com/Yield-Lean/solana-yield-farm-lean/blob/main/MAINNET_CHECKLIST.md"
   },
   bounties: [
     { key: "rewards", vault: "7QgEKEsba5VN1GL3qPWdMFFaSJDm13GG45t8fDzSmhCF", tx: "5uh1sSDUvaxKsdwk7bdDoAjXcSCcpboqtgnkm7bduv1mpZFzF9PAzsXcbk3NCwaGhuEmgakx6ZuwWhSX7SjajJ3B", verdict: "fe88d4a99c7fb3a548fd88b7924f7b07cff2382726f069fb72ec0e81a98a57d1" },

@@ -1,4 +1,4 @@
-# site/ — plataforma de yield farming Yield Lean (pixel farm + Phantom)
+# yieldlean.farm — plataforma de yield farming Yield Lean (pixel farm + Phantom)
 
 Web bilingüe (ES/EN) que funciona como **plataforma real de yield farming** sobre el programa
 inmutable `Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk`: explora granjas on-chain, muestra
@@ -8,21 +8,20 @@ No es custodial: nunca pide frase semilla ni custodia claves; la web solo lee da
 RPC y muestra la transacción a Phantom para que el usuario la apruebe.
 
 Dominio previsto: **https://yieldlean.farm** (meta/canonical apuntan ahí; mientras el DNS no
-exista, el espejo activo es https://aethel369.github.io/solana-yield-farm-lean/).
+exista, el espejo activo es https://yield-lean.github.io/yieldlean.farm/).
 
-> **No añadir `site/CNAME` hasta que el DNS de `yieldlean.farm` apunte al hosting.** Si se añade
+> **No añadir `CNAME` hasta que el DNS de `yieldlean.farm` apunte al hosting.** Si se añade
 > antes, GitHub Pages redirige el espejo `.github.io` al dominio (todavía inexistente) y la web
-> deja de cargar. Cuando el DNS esté listo: `printf 'yieldlean.farm\n' > site/CNAME` y configurar
+> deja de cargar. Cuando el DNS esté listo: `printf 'yieldlean.farm\n' > CNAME` y configurar
 > el dominio en Pages.
 
 ## Build
 
-`site/app.js` es un bundle IIFE generado con `esbuild` desde `site/src/main.js` (dependencias
+`app.js` es un bundle IIFE generado con `esbuild` desde `src/main.js` (dependencias
 `@solana/web3.js`, `@solana/spl-token`, `bs58`, `buffer`); se commitea el bundle para que Pages lo
 sirva sin build en CI.
 
 ```sh
-cd site
 npm ci
 npm run build     # regenera app.js (minificado, sin sourcemap)
 npm run dev       # build con sourcemap + watch
@@ -95,7 +94,7 @@ Detalles de la UI:
   y al enfocar la pestaña. No hay botón de diagnóstico.
 * **Causa típica de «Phantom instalada pero no detectada»:** Phantom solo inyecta su provider en
   `https://`, `http://localhost` o `127.0.0.1`; no inyecta en `file://` ni en iframes. Si se abre
-  `site/index.html` con doble clic no aparecerá; usar la URL publicada o un servidor local.
+  `index.html` con doble clic no aparecerá; usar la URL publicada o un servidor local.
 * `connect()` directo o `standard:connect`; reconexión silenciosa con `onlyIfTrusted` para
   proveedores inyectados; se escuchan `connect`/`disconnect`/`accountChanged` o
   `standard:events` para mantener la UI sincronizada.
@@ -131,12 +130,11 @@ la fase se calculan con el reloj del navegador a partir de `opens` (2026-12-21T1
 
 ## Probar en local
 
-**No abrir `site/index.html` con doble clic (`file://`)**: Phantom y las demás wallets solo inyectan
+**No abrir `index.html` con doble clic (`file://`)**: Phantom y las demás wallets solo inyectan
 su provider en `https://`, `http://localhost` o `127.0.0.1`; en `file://` nunca aparecerán. Usa el
 lanzador (sirve la carpeta y abre el navegador en `http://127.0.0.1:8765/`):
 
 ```sh
-cd site
 ./serve.sh          # o: bash serve.sh   → http://127.0.0.1:8765/
 ```
 
@@ -144,7 +142,6 @@ En el Escritorio hay acceso directo: `Abrir Yield Lean Farm.sh` / `Abrir Yield L
 Para desarrollo:
 
 ```sh
-cd site
 npm ci && npm run build
 python3 -m http.server 8765 --bind 127.0.0.1
 # http://127.0.0.1:8765/
@@ -172,10 +169,10 @@ Comprobaciones realizadas:
 
 ## Desplegar
 
-El workflow `.github/workflows/pages.yml` publica `site/` en GitHub Pages con cada push a `main`
-que toque `site/**`:
+El workflow `.github/workflows/pages.yml` publica la raíz del repositorio en GitHub Pages con cada
+push a `main`:
 
 ```sh
 gh run list --workflow "Deploy site to GitHub Pages" --limit 3
-# URL espejo: https://aethel369.github.io/solana-yield-farm-lean/
+# URL espejo: https://yield-lean.github.io/yieldlean.farm/
 ```

@@ -446,8 +446,8 @@ import { getWallets } from "@wallet-standard/app";
 
   function walletEnvironmentProblem() {
     if (location.protocol === "file:") {
-      return tr("Estás abriendo la web desde file://. Phantom y otras wallets solo inyectan su provider en https://, http://localhost o 127.0.0.1; nunca en file://. Abre http://127.0.0.1:8765/ (ejecuta site/serve.sh) o la URL publicada https://aethel369.github.io/solana-yield-farm-lean/.",
-        "You are opening the site from file://. Phantom and other wallets only inject their provider on https://, http://localhost or 127.0.0.1 — never on file://. Open http://127.0.0.1:8765/ (run site/serve.sh) or the published URL https://aethel369.github.io/solana-yield-farm-lean/.");
+      return tr("Estás abriendo la web desde file://. Phantom y otras wallets solo inyectan su provider en https://, http://localhost o 127.0.0.1; nunca en file://. Abre http://127.0.0.1:8765/ (ejecuta ./serve.sh) o la URL publicada https://yield-lean.github.io/yieldlean.farm/.",
+        "You are opening the site from file://. Phantom and other wallets only inject their provider on https://, http://localhost or 127.0.0.1 — never on file://. Open http://127.0.0.1:8765/ (run ./serve.sh) or the published URL https://yield-lean.github.io/yieldlean.farm/.");
     }
     if (window.self !== window.top) {
       return tr("La web está dentro de un iframe; las wallets no inyectan su provider en iframes. Abre la página directamente en una pestaña.",
@@ -692,7 +692,7 @@ import { getWallets } from "@wallet-standard/app";
         lh.hidden = false;
         lh.innerHTML = esc(tr("Abre la plataforma por HTTP local: ", "Open the platform over local HTTP: ")) +
           '<a href="http://127.0.0.1:8765/" target="_blank" rel="noopener">http://127.0.0.1:8765/</a> ' +
-          esc(tr("(ejecuta site/serve.sh o el acceso directo «Abrir Yield Lean Farm» del Escritorio).", "(run site/serve.sh or the “Abrir Yield Lean Farm” desktop shortcut)."));
+          esc(tr("(ejecuta ./serve.sh o el acceso directo «Abrir Yield Lean Farm» del Escritorio).", "(run ./serve.sh or the “Abrir Yield Lean Farm” desktop shortcut)."));
       } else {
         lh.hidden = true;
       }
