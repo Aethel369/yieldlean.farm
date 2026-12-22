@@ -82,15 +82,17 @@ Detalles de la UI:
 
 ## Wallets + seguridad
 
-* **Selector de wallet interactivo:** detecta Phantom (`window.phantom.solana`, aunque alguna
-  versión no exponga el flag `isPhantom`), Solflare (`window.solflare`), Backpack
-  (`window.backpack` / `window.xnft.solana`), cualquier proveedor inyectado en `window.solana` y
-  wallets **Wallet Standard** vía `@wallet-standard/app` (`standard:connect`,
+* **Selector de wallet interactivo:** detecta y conecta **Phantom** (`window.phantom.solana`,
+  aunque alguna versión no exponga `isPhantom`), **Solflare**, **Backpack** (`window.backpack` /
+  `window.xnft.solana`), **Coin98**, **Glow**, **OKX Wallet**, **Bitget Wallet**, **Bybit Wallet**,
+  **Trust Wallet**, **MathWallet**, **Nightly**, **Exodus**, **XDEFI**, **Magic Eden**, **Jupiter**,
+  **Clover**, **Brave Wallet**, **Zeal**, **SafePal**, **OneKey**, **Coinbase Wallet** y cualquier
+  wallet **Wallet Standard** vía `@wallet-standard/app` (`standard:connect`,
   `solana:signTransaction`, `standard:events`, `standard:disconnect`). El modal muestra las
-  detectadas, permite reintentar la detección, ver un diagnóstico en vivo
-  (`protocol`, `secureContext`, `inIframe`, flags `window.*` y wallets Standard) y explica los
-  casos habituales: extensión deshabilitada/otro navegador, `file://`, iframes o página sin
-  recargar. La detección se repite durante 9 s tras cargar y al enfocar la pestaña.
+  detectadas y una sección «Otras wallets de Solana» con enlaces oficiales de instalación para las
+  no detectadas; permite reintentar la detección y explica los casos habituales: extensión
+  deshabilitada/otro navegador, `file://` o iframes. La detección se repite durante 9 s tras cargar
+  y al enfocar la pestaña. No hay botón de diagnóstico.
 * **Causa típica de «Phantom instalada pero no detectada»:** Phantom solo inyecta su provider en
   `https://`, `http://localhost` o `127.0.0.1`; no inyecta en `file://` ni en iframes. Si se abre
   `site/index.html` con doble clic no aparecerá; usar la URL publicada o un servidor local.
@@ -153,9 +155,11 @@ Comprobaciones realizadas:
   finalizada, estado `FINALIZADA`, lectura de vaults/mints y posición del launcher (`0.699999`
   reclamables).
 * QA en navegador con Phantom simulado (incluido el caso sin flag `isPhantom` y detección tardía
-  con el modal abierto), Solflare/Backpack simulados y una wallet Wallet Standard simulada
-  (`wallet-standard:register-wallet`): selector de wallets, diagnóstico, conexión/desconexión,
-  saldos, selector de posición, disposición de botones, preview de presupuesto, **vista previa con
+  con el modal abierto), 15 wallets directas simuladas (Phantom, Solflare, Backpack, Coin98, Glow,
+  OKX, Bitget, Bybit, Trust, MathWallet, Nightly, Exodus, Magic Eden, Jupiter, Brave) y una wallet
+  Wallet Standard simulada (`wallet-standard:register-wallet`): selector de wallets, sección «Otras
+  wallets de Solana» con enlaces de instalación, conexión/desconexión (probada con OKX), saldos,
+  selector de posición, disposición de botones, preview de presupuesto, **vista previa con
   simulación OK** (compute units) y cancelación sin firma. Verificación on-chain del programa:
   `VERIFICADO` con los 6 checks y `sha256 00291c9e…a7185`. Aviso específico al abrir desde
   `file://`. Cambio ES/EN y responsive (1440/390 sin overflow).

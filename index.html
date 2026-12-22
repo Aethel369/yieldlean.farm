@@ -515,29 +515,31 @@ node dist/index.js verify &lt;FARM_PUBKEY&gt;</pre>
   </div>
 </dialog>
 
-<!-- Selector de wallet + diagnóstico -->
+<!-- Selector de wallet -->
 <dialog id="walletDialog" class="pixel-dialog" aria-labelledby="walletDialogTitle">
   <div class="dialog-card wallet-dialog-card">
     <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar">×</button>
     <img class="pixel-art" src="img/icons/wallet.png" width="64" height="64" alt="">
     <h3 id="walletDialogTitle" data-en="Connect a Solana wallet">Conecta una wallet de Solana</h3>
-    <p data-en="Choose a detected wallet. Phantom, Solflare, Backpack and other Wallet Standard wallets are supported.">Elige una wallet detectada. Se admiten Phantom, Solflare, Backpack y otras wallets Wallet Standard.</p>
+    <p data-en="Choose a detected wallet. Phantom, Solflare, Backpack, Coin98, Glow, OKX, Bitget, Bybit, Trust Wallet, MathWallet, Nightly, Exodus, Magic Eden, Jupiter and any Wallet Standard wallet are supported.">Elige una wallet detectada. Se admiten Phantom, Solflare, Backpack, Coin98, Glow, OKX, Bitget, Bybit, Trust Wallet, MathWallet, Nightly, Exodus, Magic Eden, Jupiter y cualquier wallet Wallet Standard.</p>
     <div id="walletList" class="wallet-list" aria-live="polite"></div>
     <div id="walletNone" class="wallet-none" hidden>
       <div class="note warn-note" id="walletNoneReason" data-en="No compatible wallet detected in this browser.">No se detectó ninguna wallet compatible en este navegador.</div>
       <p class="fine" id="walletLocalHelp" hidden></p>
       <ol class="wallet-help">
-        <li data-en="Make sure Phantom (or Solflare/Backpack) is installed and enabled in THIS browser and unlocked.">Asegúrate de que Phantom (o Solflare/Backpack) está instalada y habilitada en ESTE navegador y desbloqueada.</li>
-        <li data-en="Phantom only injects on https://, localhost or 127.0.0.1 — never on file:// or inside iframes.">Phantom solo inyecta en https://, localhost o 127.0.0.1 — nunca en file:// ni dentro de iframes.</li>
+        <li data-en="Make sure your wallet (Phantom, Solflare, Backpack, Coin98, OKX, Bitget, Trust…) is installed and enabled in THIS browser and unlocked.">Asegúrate de que tu wallet (Phantom, Solflare, Backpack, Coin98, OKX, Bitget, Trust…) está instalada y habilitada en ESTE navegador y desbloqueada.</li>
+        <li data-en="Solana wallets only inject on https://, localhost or 127.0.0.1 — never on file:// or inside iframes.">Las wallets de Solana solo inyectan en https://, localhost o 127.0.0.1 — nunca en file:// ni dentro de iframes.</li>
         <li data-en="Reload this page after enabling the extension, then press Retry detection.">Recarga esta página tras habilitar la extensión y pulsa Reintentar detección.</li>
       </ol>
     </div>
+    <div id="walletMore" class="wallet-more" hidden>
+      <span class="wallet-more-title" data-en="Other Solana wallets">Otras wallets de Solana</span>
+      <div id="walletMoreList" class="wallet-more-list"></div>
+    </div>
     <div class="wallet-diag-row">
       <button type="button" class="btn ghost small" id="btnRetryWallets" data-en="Retry detection">Reintentar detección</button>
-      <button type="button" class="btn ghost small" id="btnToggleDiag" data-en="Diagnostics">Diagnóstico</button>
       <a class="btn ghost small" id="linkPhantom" target="_blank" rel="noopener" data-en="Get Phantom ↗">Consigue Phantom ↗</a>
     </div>
-    <pre id="walletDiag" class="wallet-diag" hidden></pre>
     <p class="fine" data-en="Security: this site never asks for your seed phrase. Connecting only shares your public address; every transaction is simulated, previewed and must be approved inside your wallet.">Seguridad: esta web nunca pide tu frase semilla. Conectar solo comparte tu dirección pública; cada transacción se simula, se muestra y debe aprobarse dentro de tu wallet.</p>
   </div>
 </dialog>

@@ -330,35 +330,100 @@ import { getWallets } from "@wallet-standard/app";
     return WALLET_ICON;
   }
 
+  const normWallet = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const isProvider = (x) => (x && typeof x.connect === "function" ? x : null);
+  const WALLET_CATALOG = [
+    { id: "phantom", name: "Phantom", href: "https://phantom.com/download" },
+    { id: "solflare", name: "Solflare", href: "https://solflare.com/download" },
+    { id: "backpack", name: "Backpack", href: "https://backpack.app/download" },
+    { id: "coin98", name: "Coin98", href: "https://coin98.com/wallet" },
+    { id: "glow", name: "Glow", href: "https://glow.app/download" },
+    { id: "okx", name: "OKX Wallet", href: "https://www.okx.com/web3/build/wallet" },
+    { id: "bitget", name: "Bitget Wallet", href: "https://web3.bitget.com/en/wallet-download" },
+    { id: "bybit", name: "Bybit Wallet", href: "https://www.bybit.com/en/web3/wallet/download" },
+    { id: "trust", name: "Trust Wallet", href: "https://trustwallet.com/download" },
+    { id: "mathwallet", name: "MathWallet", href: "https://mathwallet.org/en-us/" },
+    { id: "nightly", name: "Nightly", href: "https://nightly.app/download" },
+    { id: "exodus", name: "Exodus", href: "https://www.exodus.com/download/" },
+    { id: "xdefi", name: "XDEFI", href: "https://www.xdefi.io/" },
+    { id: "magiceden", name: "Magic Eden", href: "https://magiceden.io/download" },
+    { id: "jupiter", name: "Jupiter", href: "https://jup.ag/download" },
+    { id: "clover", name: "Clover", href: "https://clover.finance/" },
+    { id: "brave", name: "Brave Wallet", href: "https://brave.com/wallet/" },
+    { id: "zeal", name: "Zeal", href: "https://www.zeal.app/" },
+    { id: "safepal", name: "SafePal", href: "https://www.safepal.com/download" },
+    { id: "onekey", name: "OneKey", href: "https://onekey.so/download" },
+    { id: "coinbase", name: "Coinbase Wallet", href: "https://www.coinbase.com/wallet/downloads" },
+    { id: "ledger", name: "Ledger", href: "https://www.ledger.com/ledger-live/download" }
+  ];
+  function directProviderFor(id) {
+    const w = window;
+    switch (id) {
+      case "phantom": return providerAvailable();
+      case "solflare": return isProvider(w.solflare);
+      case "backpack": return isProvider(w.backpack) || isProvider(w.xnft && w.xnft.solana);
+      case "coin98": return isProvider(w.coin98 && w.coin98.solana) || isProvider(w.coin98);
+      case "glow": return isProvider(w.glow) || isProvider(w.glowSolana);
+      case "okx": return isProvider(w.okxwallet && w.okxwallet.solana) || isProvider(w.okxwallet);
+      case "bitget": return isProvider(w.bitgetWallet && w.bitgetWallet.solana) || isProvider(w.bitkeep && w.bitkeep.solana) || isProvider(w.bitgetWallet) || isProvider(w.bitkeep);
+      case "bybit": return isProvider(w.bybitWallet && w.bybitWallet.solana) || isProvider(w.bybitWallet);
+      case "trust": return isProvider(w.trustwallet && w.trustwallet.solana) || isProvider(w.trustWallet && w.trustWallet.solana) || isProvider(w.trustwallet) || isProvider(w.trustWallet);
+      case "mathwallet": return isProvider(w.mathwallet && w.mathwallet.solana) || isProvider(w.mathwallet) || (w.solana && w.solana.isMathWallet ? isProvider(w.solana) : null);
+      case "nightly": return isProvider(w.nightly && w.nightly.solana) || isProvider(w.nightly);
+      case "exodus": return isProvider(w.exodus && w.exodus.solana) || isProvider(w.exodus);
+      case "xdefi": return isProvider(w.xdefi && w.xdefi.solana) || isProvider(w.xdefi);
+      case "magiceden": return isProvider(w.magicEden && w.magicEden.solana) || isProvider(w.magicEden);
+      case "jupiter": return isProvider(w.jupiter && w.jupiter.solana) || isProvider(w.jupiter);
+      case "clover": return isProvider(w.clover && w.clover.solana) || isProvider(w.clover_solana) || isProvider(w.clover);
+      case "brave": return isProvider(w.braveSolana) || isProvider(w.brave && w.brave.solana);
+      case "zeal": return isProvider(w.zeal && w.zeal.solana) || isProvider(w.zeal);
+      case "safepal": return isProvider(w.safepal && w.safepal.solana) || isProvider(w.safepal);
+      case "onekey": return isProvider(w.onekey && w.onekey.solana) || isProvider(w.$onekey && w.$onekey.solana) || isProvider(w.onekey);
+      case "coinbase": return isProvider(w.coinbaseWalletExtension && w.coinbaseWalletExtension.solana) || isProvider(w.coinbaseWalletExtension);
+      case "ledger": return null; // se detecta vía Wallet Standard (Ledger Live / extensiones compatibles)
+      default: return null;
+    }
+  }
+
   function discoverWallets() {
     const out = [];
     const seenProviders = [];
-    const addDirect = (id, name, p) => {
+    const addDirect = (id, name, p, href) => {
       if (!p || typeof p.connect !== "function" || seenProviders.includes(p)) return;
       seenProviders.push(p);
-      out.push({ id, name, icon: WALLET_ICON, kind: "direct", provider: p });
+      out.push({ id, name, icon: WALLET_ICON, kind: "direct", provider: p, href: href || "" });
     };
-    const ph = providerAvailable();
-    if (ph) addDirect("phantom", "Phantom", ph);
-    if (window.solflare && typeof window.solflare.connect === "function") addDirect("solflare", "Solflare", window.solflare);
-    const bp = (window.backpack && typeof window.backpack.connect === "function") ? window.backpack :
-      (window.xnft && window.xnft.solana && typeof window.xnft.solana.connect === "function" ? window.xnft.solana : null);
-    if (bp) addDirect("backpack", "Backpack", bp);
+    for (const cat of WALLET_CATALOG) {
+      const p = directProviderFor(cat.id);
+      if (p) addDirect(cat.id, cat.name, p, cat.href);
+    }
     if (window.solana && typeof window.solana.connect === "function" && !seenProviders.includes(window.solana)) {
       const nm = window.solana.isPhantom ? "Phantom" : window.solana.isSolflare ? "Solflare" : window.solana.isBackpack ? "Backpack" : "Injected Solana wallet";
-      addDirect("injected", nm, window.solana);
+      addDirect("injected", nm, window.solana, "");
     }
     for (const w of refreshStandardWallets()) {
       const nm = String(w.name || "Wallet");
-      const key = nm.toLowerCase();
-      const dup = out.some((a) => a.name.toLowerCase() === key ||
-        (a.id === "phantom" && key.includes("phantom")) ||
-        (a.id === "solflare" && key.includes("solflare")) ||
-        (a.id === "backpack" && key.includes("backpack")));
+      const n = normWallet(nm);
+      const dup = out.some((a) => {
+        const an = normWallet(a.name);
+        return an === n || (n && an && (n.includes(an) || an.includes(n)));
+      });
       if (dup) continue;
-      out.push({ id: "std:" + nm, name: nm, icon: safeIcon(w.icon), kind: "standard", wallet: w });
+      const cat = WALLET_CATALOG.find((c) => {
+        const cn = normWallet(c.name);
+        return cn === n || (cn && n && (n.includes(cn) || cn.includes(n)));
+      });
+      out.push({ id: "std:" + nm, name: nm, icon: safeIcon(w.icon), kind: "standard", wallet: w, href: cat ? cat.href : "" });
     }
     return out;
+  }
+
+  function missingKnownWallets(detected) {
+    const names = detected.map((a) => normWallet(a.name)).filter(Boolean);
+    return WALLET_CATALOG.filter((cat) => {
+      const cn = normWallet(cat.name);
+      return !names.some((n) => n === cn || n.includes(cn) || cn.includes(n));
+    });
   }
 
   let provider = null;
@@ -371,7 +436,6 @@ import { getWallets } from "@wallet-standard/app";
   const boundProviders = new WeakSet();
   const boundStandard = new WeakSet();
   let platformReady = false;
-  let walletDiagOpen = false;
   let lastWalletSig = "";
   let lastConnectError = "";
 
@@ -389,24 +453,8 @@ import { getWallets } from "@wallet-standard/app";
       return tr("La web está dentro de un iframe; las wallets no inyectan su provider en iframes. Abre la página directamente en una pestaña.",
         "This site is inside an iframe; wallets do not inject their provider into iframes. Open the page directly in a tab.");
     }
-    return tr("No se detectó ninguna wallet compatible en este navegador (Phantom, Solflare, Backpack o Wallet Standard).",
-      "No compatible wallet detected in this browser (Phantom, Solflare, Backpack or Wallet Standard).");
-  }
-
-  function walletDiagnostics() {
-    const ph = window.phantom && window.phantom.solana;
-    const lines = [
-      "url: " + location.href,
-      "protocol: " + location.protocol + " | secureContext: " + !!window.isSecureContext,
-      "inIframe: " + (window.self !== window.top),
-      "window.phantom.solana: " + !!ph + (ph && ph.isPhantom !== undefined ? " (isPhantom=" + ph.isPhantom + ")" : ""),
-      "window.solana: " + !!window.solana + (window.solana && window.solana.isPhantom !== undefined ? " (isPhantom=" + window.solana.isPhantom + ")" : ""),
-      "window.solflare: " + !!window.solflare + " | window.backpack: " + !!window.backpack + " | window.xnft: " + !!window.xnft,
-      "wallet-standard: " + (refreshStandardWallets().map((w) => w.name).join(", ") || "none"),
-      "detected: " + (discoverWallets().map((a) => a.name).join(", ") || "none"),
-      "ua: " + navigator.userAgent
-    ];
-    return lines.join("\n");
+    return tr("No se detectó ninguna wallet compatible en este navegador (Phantom, Solflare, Backpack, Coin98, OKX, Bitget, Trust… o Wallet Standard).",
+      "No compatible wallet detected in this browser (Phantom, Solflare, Backpack, Coin98, OKX, Bitget, Trust… or Wallet Standard).");
   }
 
   function updateWalletUI() {
@@ -592,7 +640,6 @@ import { getWallets } from "@wallet-standard/app";
   function renderWalletList(force) {
     const list = discoverWallets();
     const sig = list.map((a) => a.id).join("|") + "|" + (connecting ? "c" : "") + "|" + (lastConnectError || "") + "|" + lang;
-    if ($("walletDiag")) $("walletDiag").textContent = walletDiagnostics();
     if (!force && sig === lastWalletSig) return;
     lastWalletSig = sig;
     const wrap = $("walletList");
@@ -619,6 +666,25 @@ import { getWallets } from "@wallet-standard/app";
     if (lastConnectError && none) {
       none.hidden = false;
       if ($("walletNoneReason")) $("walletNoneReason").textContent = lastConnectError;
+    }
+    const moreWrap = $("walletMore"), moreList = $("walletMoreList");
+    if (moreWrap && moreList) {
+      moreList.innerHTML = "";
+      const missing = missingKnownWallets(list);
+      if (missing.length) {
+        moreWrap.hidden = false;
+        for (const cat of missing) {
+          const a = document.createElement("a");
+          a.className = "wallet-option wallet-missing";
+          a.href = cat.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<img class="w-ico" src="${esc(WALLET_ICON)}" alt=""><span class="w-txt"><span class="w-name">${esc(cat.name)}</span></span><span class="w-go">${esc(tr("Instalar ↗", "Install ↗"))}</span>`;
+          moreList.appendChild(a);
+        }
+      } else {
+        moreWrap.hidden = true;
+      }
     }
     const lh = $("walletLocalHelp");
     if (lh) {
@@ -1890,13 +1956,6 @@ import { getWallets } from "@wallet-standard/app";
     renderWalletList(true);
     watchForWallets(5000);
     showToast(tr("Detección reintentada", "Detection retried"));
-  });
-  on("btnToggleDiag", "click", () => {
-    walletDiagOpen = !walletDiagOpen;
-    if ($("walletDiag")) {
-      $("walletDiag").hidden = !walletDiagOpen;
-      $("walletDiag").textContent = walletDiagnostics();
-    }
   });
   on("btnVerifyProgram", "click", verifyProgramOnChain);
 
